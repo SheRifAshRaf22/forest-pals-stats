@@ -5,8 +5,8 @@ Reads YouTube Data API v3 (public data only) and writes data/data.json + data/hi
 import json, os, sys, urllib.request, urllib.parse, datetime
 
 API_KEY = os.environ["YT_API_KEY"]
-# Add the second channel's handle here once it is linked.
-CHANNEL_HANDLES = ["@forestpalsofficial"]
+# Both team channels (public data only).
+CHANNEL_HANDLES = ["@forestpalsofficial", "@UntoldSecretsEgypt"]
 
 def api(endpoint, params):
     params = dict(params, key=API_KEY)
@@ -16,12 +16,16 @@ def api(endpoint, params):
 
 def collect_channel(handle):
     ch = api("channels", {"part": "snippet,statistics,contentDetails", "forHandle": handle})["items"][0]
-    uploads = ch["contentDetails"]["relatedPlaylists"]["uploads"]
+    uploads = ch["contentDetails"]["relatedPlaylists"].get("uploads", "")
     items, token = [], None
-    while True:
+    while uploads:
         p = {"part": "contentDetails", "playlistId": uploads, "maxResults": 50}
         if token: p["pageToken"] = token
-        pl = api("playlistItems", p)
+        try:
+            pl = api("playlistItems", p)
+        except urllib.error.HTTPError as e:
+            if e.code == 404: break  # brand-new channel: empty uploads playlist
+            raise
         items += [i["contentDetails"]["videoId"] for i in pl["items"]]
         token = pl.get("nextPageToken")
         if not token: break
@@ -46,6 +50,7 @@ def collect_channel(handle):
         "id": ch["id"],
         "title": ch["snippet"]["title"],
         "handle": handle,
+        "avatar": ch["snippet"]["thumbnails"].get("medium", {}).get("url", ""),
         "subs": int(st.get("subscriberCount", 0)),
         "views": int(st.get("viewCount", 0)),
         "video_count": int(st.get("videoCount", 0)),
