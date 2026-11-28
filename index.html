@@ -54,7 +54,7 @@ async function load() {
   for (const ch of data.channels) {
     html += `
     <div class="panel">
-      <h2 class="ch-title">${ch.title} <span class="badge">${ch.handle}@</span></h2>
+      <h2 class="ch-title">${ch.title} <span class="badge">${ch.handle}</span></h2>
       <div class="cards">
         <div class="card"><div class="num">${fmt(ch.subs)}</div><div class="lbl">مشترك</div></div>
         <div class="card"><div class="num">${fmt(ch.views)}</div><div class="lbl">مشاهدة</div></div>
