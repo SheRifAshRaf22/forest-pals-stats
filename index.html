@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة إحصائيات القنوات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Tajawal', sans-serif; background: #0f1720; color: #e8eef4; min-height: 100vh; }
+  .wrap { max-width: 1000px; margin: 0 auto; padding: 24px 16px 48px; }
+  header { text-align: center; padding: 24px 0 8px; }
+  header h1 { font-size: 1.7rem; font-weight: 800; }
+  header p { color: #8aa0b4; margin-top: 6px; font-size: .95rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+  .card { background: #182635; border: 1px solid #24384c; border-radius: 14px; padding: 18px; text-align: center; }
+  .card .num { font-size: 1.9rem; font-weight: 800; color: #4ade80; }
+  .card .lbl { color: #8aa0b4; margin-top: 4px; font-size: .9rem; }
+  .panel { background: #182635; border: 1px solid #24384c; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+  .panel h2 { font-size: 1.1rem; margin-bottom: 14px; color: #bcd2e4; }
+  table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+  th, td { padding: 10px 8px; text-align: right; border-bottom: 1px solid #24384c; }
+  th { color: #8aa0b4; font-weight: 500; }
+  td a { color: #7cc7ff; text-decoration: none; }
+  td a:hover { text-decoration: underline; }
+  .soon { color: #8aa0b4; background: #14202d; border: 1px dashed #2b4257; border-radius: 14px; padding: 20px; margin-bottom: 20px; }
+  .soon h2 { color: #bcd2e4; font-size: 1.05rem; margin-bottom: 6px; }
+  footer { text-align: center; color: #5b7285; font-size: .85rem; margin-top: 8px; }
+  .ch-title { display:flex; align-items:center; gap:8px; }
+  .badge { background:#24384c; color:#9fd0a9; border-radius:20px; padding:2px 10px; font-size:.78rem; }
+  @media (max-width: 600px) { th:nth-child(2), td:nth-child(2) { display:none; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📊 لوحة إحصائيات القنوات</h1>
+    <p>متابعة يومية لنتائج قنواتنا — تتحدث تلقائيًا كل يوم</p>
+  </header>
+  <div id="app">جاري تحميل البيانات…</div>
+  <footer id="foot"></footer>
+</div>
+<script>
+const fmt = n => n.toLocaleString('ar-EG');
+async function load() {
+  const [data, hist] = await Promise.all([
+    fetch('data/data.json?ts=' + Date.now()).then(r => r.json()),
+    fetch('data/history.json?ts=' + Date.now()).then(r => r.json()).catch(() => [])
+  ]);
+  const app = document.getElementById('app');
+  let html = '';
+  for (const ch of data.channels) {
+    html += `
+    <div class="panel">
+      <h2 class="ch-title">${ch.title} <span class="badge">${ch.handle}@</span></h2>
+      <div class="cards">
+        <div class="card"><div class="num">${fmt(ch.subs)}</div><div class="lbl">مشترك</div></div>
+        <div class="card"><div class="num">${fmt(ch.views)}</div><div class="lbl">مشاهدة</div></div>
+        <div class="card"><div class="num">${fmt(ch.video_count)}</div><div class="lbl">فيديو</div></div>
+      </div>
+      <canvas id="chart-${ch.id}" height="110"></canvas>
+    </div>
+    <div class="panel">
+      <h2>نتائج كل فيديو</h2>
+      <table>
+        <tr><th>الفيديو</th><th>التاريخ</th><th>مشاهدات</th><th>لايكات</th><th>تعليقات</th></tr>
+        ${ch.videos.map(v => `<tr><td><a href="${v.url}" target="_blank">${v.title}</a></td><td>${v.published}</td><td>${fmt(v.views)}</td><td>${fmt(v.likes)}</td><td>${fmt(v.comments)}</td></tr>`).join('')}
+      </table>
+    </div>`;
+  }
+  html += `
+    <div class="soon">
+      <h2>🎵 تيك توك @forestpalsofficial</h2>
+      الأرقام الرسمية هتتضاف هنا بعد ما نوافق على تطبيق المطورين عند تيك توك. حاليًا بنسجل النتائج يدويًا.
+    </div>
+    <div class="soon">
+      <h2>📺 القناة التانية (sheef409)</h2>
+      هتظهر هنا أول ما يتم الربط بين الفريقين.
+    </div>`;
+  app.innerHTML = html;
+  document.getElementById('foot').textContent = 'آخر تحديث: ' + new Date(data.updated_at).toLocaleString('ar-EG', {timeZone: 'Africa/Cairo'}) + ' بتوقيت القاهرة';
+  for (const ch of data.channels) {
+    const rows = hist.filter(h => h.channel === ch.id);
+    const ctx = document.getElementById('chart-' + ch.id);
+    if (!ctx || rows.length === 0) continue;
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: rows.map(r => r.date),
+        datasets: [
+          { label: 'مشتركين', data: rows.map(r => r.subs), borderColor: '#4ade80', backgroundColor: '#4ade8033', fill: true, tension: .3 },
+          { label: 'مشاهدات', data: rows.map(r => r.views), borderColor: '#7cc7ff', backgroundColor: '#7cc7ff22', fill: true, tension: .3 }
+        ]
+      },
+      options: { plugins: { legend: { labels: { color: '#bcd2e4', font: { family: 'Tajawal' } } } },
+        scales: { x: { ticks: { color: '#8aa0b4' } }, y: { ticks: { color: '#8aa0b4' }, beginAtZero: true } } }
+    });
+  }
+}
+load().catch(e => { document.getElementById('app').textContent = 'لسه مفيش بيانات — أول تحديث هيجي قريب.'; });
+</script>
+</body>
+</html>
