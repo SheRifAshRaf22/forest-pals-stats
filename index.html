@@ -102,6 +102,19 @@
   .ms{font-size:11.5px;padding:5px 11px;border-radius:99px;border:1px solid var(--card-border);color:var(--muted);background:rgba(255,255,255,.03)}
   .ms.done{border-color:rgba(74,222,128,.5);color:var(--green);background:rgba(74,222,128,.08)}
   .goal .p-desc{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.7}
+  .goal .routes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .route{background:rgba(255,255,255,.03);border:1px solid var(--card-border);border-radius:14px;padding:13px 14px}
+  .route .r-top{display:flex;align-items:center;gap:9px}
+  .route .r-icon{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;background:rgba(77,159,255,.12);border:1px solid rgba(77,159,255,.3)}
+  .route .r-icon.shorts{background:rgba(244,114,182,.12);border-color:rgba(244,114,182,.32)}
+  .route .r-name{font-family:'Cairo',sans-serif;font-weight:800;font-size:14px;line-height:1.45}
+  .route .r-meta{color:var(--muted);font-size:12px;margin:6px 0 8px;line-height:1.6}
+  .route .r-na{display:inline-block;font-size:11.5px;color:#9ecbff;background:rgba(77,159,255,.08);border:1px dashed rgba(77,159,255,.35);border-radius:9px;padding:5px 9px}
+  .route-or{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11.5px;font-weight:700}
+  .route-or::before,.route-or::after{content:'';height:1px;flex:1;background:rgba(255,255,255,.09)}
+  .r-note{color:var(--muted);font-size:12px;line-height:1.8;margin-top:12px;border-top:1px dashed rgba(255,255,255,.09);padding-top:10px}
+  .r-note a{color:var(--lime);font-weight:700;text-decoration:none}
+  .sec-sub{color:var(--muted);font-size:12.5px;margin:-6px 0 14px;line-height:1.7}
   .soon-chip{
     display:inline-flex;align-items:center;gap:7px;margin-top:12px;
     background:rgba(77,159,255,.1);border:1px solid rgba(77,159,255,.3);color:#9ecbff;
@@ -228,6 +241,7 @@
 
   <section id="secGoals">
     <div class="sec-title"><span class="bar"></span>الطريق لتحقيق الربح من يوتيوب 🎯 <span class="who" id="goalsWho"></span></div>
+    <div class="sec-sub">الشرطين مع بعض: ١٬٠٠٠ مشترك + واحد من الطريقين 👇</div>
     <div class="goals">
       <div class="goal">
         <div class="g-head">
@@ -247,14 +261,26 @@
       </div>
       <div class="goal">
         <div class="g-head">
-          <div class="g-icon hours">⏱️</div>
+          <div class="g-icon hours">🎯</div>
           <div>
-            <div class="g-title">٤٬٠٠٠ ساعة مشاهدة</div>
-            <div class="g-sub">الشرط التاني لتحقيق الربح</div>
+            <div class="g-title">الشرط التاني: طريق من الاتنين يكفي</div>
+            <div class="g-sub">بعد ما توصل ١٬٠٠٠ مشترك</div>
           </div>
         </div>
-        <div class="p-desc">ساعات المشاهدة مش متاحة في البيانات العامة — هتظهر هنا أول ما نربط تحليلات يوتيوب الخاصة (المرحلة التانية).</div>
-        <span class="soon-chip">🔜 قريبًا مع المرحلة ٢</span>
+        <div class="routes">
+          <div class="route">
+            <div class="r-top"><span class="r-icon">⏱️</span><div class="r-name">٤٬٠٠٠ ساعة مشاهدة عامة مؤهَّلة</div></div>
+            <div class="r-meta">خلال آخر ١٢ شهرًا · فيديوهات عامة (Long-form)</div>
+            <span class="r-na">التقدّم مش متاح هنا — بيتحسب في Studio › Earn</span>
+          </div>
+          <div class="route-or">أو</div>
+          <div class="route">
+            <div class="r-top"><span class="r-icon shorts">📱</span><div class="r-name">١٠ مليون مشاهدة شورتس مؤهَّلة</div></div>
+            <div class="r-meta">خلال آخر ٩٠ يومًا · شورتس عامة</div>
+            <span class="r-na">التقدّم مش متاح هنا — بيتحسب في Studio › Earn</span>
+          </div>
+        </div>
+        <div class="r-note">ساعات مشاهدة الشورتس من الـ Shorts Feed مش بتتحسب ضمن الـ ٤٬٠٠٠ ساعة، وأرقام المشاهدات وساعات المشاهدة العامة اللي على الصفحة دي مش أرقام أهلية — الأهلية بتتحسب في YouTube Studio بس. <a href="https://support.google.com/youtube/answer/72851" target="_blank" rel="noopener">شروط يوتيوب الرسمية ↗</a></div>
       </div>
     </div>
   </section>
