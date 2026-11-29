@@ -1,7 +1,7 @@
 name: Update channel stats
 on:
   schedule:
-    - cron: "0 4 * * *"   # daily 06:00 Cairo
+    - cron: "17 4 * * *"   # daily ~06:17 Cairo (off the top of the hour: GitHub delays :00 schedules)
   workflow_dispatch:
 
 permissions:
