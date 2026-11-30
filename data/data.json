@@ -1,15 +1,35 @@
 {
- "updated_at": "2026-11-29T04:26:51+00:00",
+ "updated_at": "2026-11-30T05:28:21+00:00",
  "channels": [
   {
    "id": "UCLWPbD1bMX5kMcuDIt47m8A",
    "title": "أصدقاء الغابة | Forest Pals",
    "handle": "@forestpalsofficial",
    "avatar": "https://yt3.ggpht.com/apkJW3Ovr6oJTnBuqEuealoMU3-aN81nTJfgTBxMwwyLZVCIabG8Z2cz57tiGruJFl-QzzGS=s240-c-k-c0x00ffffff-no-rj",
-   "subs": 4,
-   "views": 12,
-   "video_count": 10,
+   "subs": 5,
+   "views": 13,
+   "video_count": 12,
    "videos": [
+    {
+     "id": "7lHEcEFtxF8",
+     "title": "صح أم خطأ؟ هل تعرف الإجابة؟ | أصدقاء الغابة #Shorts",
+     "published": "2026-11-29",
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=7lHEcEFtxF8",
+     "thumbnail": "https://i.ytimg.com/vi/7lHEcEFtxF8/mqdefault.jpg"
+    },
+    {
+     "id": "8ywxlQavk_E",
+     "title": "الحلقة 4 | الحركة مفيدة! كم نتحرك كل يوم؟ ألعاب وأسئلة للأطفال | أصدقاء الغابة",
+     "published": "2026-11-29",
+     "views": 4,
+     "likes": 1,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=8ywxlQavk_E",
+     "thumbnail": "https://i.ytimg.com/vi/8ywxlQavk_E/mqdefault.jpg"
+    },
     {
      "id": "K-Mk0RnQZUo",
      "title": "خمس خطوات لأيدٍ نظيفة! | كيف نغسل أيدينا؟ #Shorts",
@@ -22,7 +42,7 @@
     },
     {
      "id": "Fz_MeTZ11LA",
-     "title": "بوك والأيدي النظيفة | كيف نغسل أيدينا صح؟ أغاني وأسئلة للأطفال | أصدقاء الغابة",
+     "title": "الحلقة 3 | بوك والأيدي النظيفة | كيف نغسل أيدينا صح؟ أغاني وأسئلة للأطفال | أصدقاء الغابة",
      "published": "2026-11-28",
      "views": 2,
      "likes": 1,
@@ -92,7 +112,7 @@
     },
     {
      "id": "mjj1eGkSjCA",
-     "title": "طريقة تنظيف الأسنان للأطفال 🦷 How to Brush Your Teeth for Kids | أصدقاء الغابة Forest Pals",
+     "title": "الحلقة 1 | Episode 1 | طريقة تنظيف الأسنان للأطفال 🦷 How to Brush Your Teeth | أصدقاء الغابة",
      "published": "2026-11-27",
      "views": 0,
      "likes": 0,
@@ -102,9 +122,9 @@
     },
     {
      "id": "GBoezSJWhks",
-     "title": "فوائد التفاح للأطفال 🍎 Apple Benefits for Kids | أصدقاء الغابة Forest Pals",
+     "title": "الحلقة 2 | Episode 2 | فوائد التفاح للأطفال 🍎 Apple Benefits for Kids | أصدقاء الغابة Forest Pals",
      "published": "2026-11-27",
-     "views": 8,
+     "views": 13,
      "likes": 3,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=GBoezSJWhks",
@@ -117,16 +137,86 @@
    "title": "أسرار لم تُروَ | مصر - Untold Secrets | Egypt",
    "handle": "@UntoldSecretsEgypt",
    "avatar": "https://yt3.ggpht.com/yqEe0Ao0hnHe4UiEauQIDVgSSSUdGVe2Yb74EHIUdlq0WjaoPdPsznQCK9zrEBM2YJGk0apN6g=s240-c-k-c0x00ffffff-no-rj",
-   "subs": 0,
-   "views": 0,
-   "video_count": 1,
+   "subs": 5,
+   "views": 20,
+   "video_count": 8,
    "videos": [
+    {
+     "id": "DMOWfCKYh-Y",
+     "title": "الخيانة اللي أسقطت جيش مصر | أحمد عرابي – الحلقة الثانية #shorts",
+     "published": "2026-11-29",
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=DMOWfCKYh-Y",
+     "thumbnail": "https://i.ytimg.com/vi/DMOWfCKYh-Y/mqdefault.jpg"
+    },
+    {
+     "id": "PGtKcSbLJrM",
+     "title": "ليلة ضرب الإسكندرية ١٨٨٢ | أحمد عرابي – الحلقة الثانية #shorts",
+     "published": "2026-11-29",
+     "views": 1,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=PGtKcSbLJrM",
+     "thumbnail": "https://i.ytimg.com/vi/PGtKcSbLJrM/mqdefault.jpg"
+    },
+    {
+     "id": "AF54HdhNwlE",
+     "title": "ضابط ابن فلاح وقف في وجه حاكم مصر | أحمد عرابي – الحلقة الثانية #shorts",
+     "published": "2026-11-29",
+     "views": 2,
+     "likes": 1,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=AF54HdhNwlE",
+     "thumbnail": "https://i.ytimg.com/vi/AF54HdhNwlE/mqdefault.jpg"
+    },
+    {
+     "id": "rl-UX_A3tL8",
+     "title": "حكمت مصر ٨٠ يوم بس.. ودي كانت نهايتها | شجر الدر – الحلقة الأولى #shorts",
+     "published": "2026-11-29",
+     "views": 194,
+     "likes": 3,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=rl-UX_A3tL8",
+     "thumbnail": "https://i.ytimg.com/vi/rl-UX_A3tL8/mqdefault.jpg"
+    },
+    {
+     "id": "MB412rIV_w0",
+     "title": "إزاي جارية بقت ملكة مصر؟ | شجر الدر – الحلقة الأولى #shorts",
+     "published": "2026-11-29",
+     "views": 74,
+     "likes": 3,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=MB412rIV_w0",
+     "thumbnail": "https://i.ytimg.com/vi/MB412rIV_w0/mqdefault.jpg"
+    },
+    {
+     "id": "GKHD-QAdJq4",
+     "title": "أخفت موت السلطان عن العالم كله | شجر الدر – الحلقة الأولى #shorts",
+     "published": "2026-11-29",
+     "views": 79,
+     "likes": 6,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=GKHD-QAdJq4",
+     "thumbnail": "https://i.ytimg.com/vi/GKHD-QAdJq4/mqdefault.jpg"
+    },
+    {
+     "id": "aBQMfuFOOlc",
+     "title": "الحلقة الثانية | أحمد عرابي: الضابط اللي وقف في وجه الخديوي",
+     "published": "2026-11-29",
+     "views": 10,
+     "likes": 1,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=aBQMfuFOOlc",
+     "thumbnail": "https://i.ytimg.com/vi/aBQMfuFOOlc/mqdefault.jpg"
+    },
     {
      "id": "ns9y3j3GMnA",
      "title": "الحلقة الأولى | شجر الدر: الجارية اللي بقت ملكة مصر وحكمتها ٨٠ يوم",
      "published": "2026-11-28",
-     "views": 3,
-     "likes": 1,
+     "views": 49,
+     "likes": 2,
      "comments": 1,
      "url": "https://www.youtube.com/watch?v=ns9y3j3GMnA",
      "thumbnail": "https://i.ytimg.com/vi/ns9y3j3GMnA/mqdefault.jpg"
