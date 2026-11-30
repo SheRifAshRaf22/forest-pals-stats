@@ -192,6 +192,199 @@
   .chip{min-width:64px;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--card-border);border-radius:12px;padding:7px 10px}
   .chip b{display:block;font-family:'Cairo',sans-serif;font-weight:800;font-size:15px}
   .chip span{font-size:10.5px;color:var(--muted)}
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>أصدقاء الغابة | لوحة إحصائيات القنوات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;700;800;900&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  :root{
+    --bg:#08130d; --bg2:#0d1f15;
+    --card:rgba(255,255,255,.045); --card-border:rgba(255,255,255,.09);
+    --text:#eaf5ee; --muted:#9db8a8;
+    --green:#4ade80; --lime:#a3e635; --gold:#fbbf24;
+    --yt:#ff5252; --tt:#25f4ee; --fb:#4d9fff;
+    --radius:20px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{
+    font-family:'Tajawal',sans-serif;
+    background:
+      radial-gradient(1000px 500px at 85% -10%, rgba(74,222,128,.14), transparent 60%),
+      radial-gradient(800px 400px at 0% 0%, rgba(163,230,53,.08), transparent 55%),
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+    background-attachment:fixed;
+    color:var(--text); min-height:100vh; padding-bottom:48px;
+  }
+  .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+
+  header{padding:34px 0 8px}
+  .brand{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{
+    width:64px;height:64px;border-radius:18px;flex:none;
+    background:linear-gradient(135deg,#16a34a,#4ade80 55%,#a3e635);
+    display:flex;align-items:center;justify-content:center;font-size:34px;
+    box-shadow:0 8px 28px rgba(74,222,128,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  .brand h1{
+    font-family:'Cairo',sans-serif;font-weight:900;
+    font-size:clamp(24px,5vw,34px);line-height:1.2;
+    background:linear-gradient(90deg,#fff,#b7f5cd);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .brand .sub{color:var(--muted);font-size:14px;margin-top:2px}
+  .live-chip{
+    margin-inline-start:auto;display:inline-flex;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--card-border);
+    padding:8px 14px;border-radius:999px;font-size:12.5px;color:var(--muted);
+    backdrop-filter:blur(8px);
+  }
+  .pulse{width:9px;height:9px;border-radius:50%;background:var(--green);position:relative;flex:none}
+  .pulse::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--green);opacity:.6;animation:pulse 1.8s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.6);opacity:0}}
+
+  section{margin-top:26px}
+  .sec-title{
+    font-family:'Cairo',sans-serif;font-weight:800;font-size:19px;
+    display:flex;align-items:center;gap:10px;margin-bottom:14px;
+  }
+  .sec-title .bar{width:4px;height:22px;border-radius:4px;background:linear-gradient(180deg,var(--green),var(--lime));flex:none}
+  .sec-title .who{font-size:13px;color:var(--muted);font-weight:500}
+
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .stat{
+    background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);
+    padding:20px 18px;position:relative;overflow:hidden;backdrop-filter:blur(10px);
+    transition:transform .25s,border-color .25s;
+  }
+  .stat:hover{transform:translateY(-3px);border-color:rgba(74,222,128,.35)}
+  .stat::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--green),var(--lime));opacity:.85}
+  .stat .icon{font-size:22px;margin-bottom:10px}
+  .stat .num{font-family:'Cairo',sans-serif;font-weight:900;font-size:clamp(26px,6vw,38px);line-height:1.1}
+  .stat .lbl{color:var(--muted);font-size:13.5px;margin-top:4px}
+  .stat .trend{font-size:11.5px;margin-top:8px;color:var(--green);font-weight:700}
+  .stat .trend.dim{color:var(--muted);font-weight:500}
+
+  .goals{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .goal{
+    background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);
+    padding:22px;backdrop-filter:blur(10px);
+  }
+  .goal .g-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+  .goal .g-icon{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+  .goal .g-icon.subs{background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.3)}
+  .goal .g-icon.hours{background:rgba(77,159,255,.12);border:1px solid rgba(77,159,255,.3)}
+  .goal .g-title{font-weight:800;font-family:'Cairo',sans-serif;font-size:15.5px}
+  .goal .g-sub{color:var(--muted);font-size:12.5px}
+  .goal .g-nums{display:flex;align-items:baseline;gap:8px;margin:12px 0 8px}
+  .goal .g-now{font-family:'Cairo',sans-serif;font-weight:900;font-size:30px;color:var(--gold)}
+  .goal .g-target{color:var(--muted);font-size:14px}
+  .goal .pct{margin-inline-start:auto;font-family:'Cairo',sans-serif;font-weight:800;color:var(--green);font-size:15px}
+  .bar-track{height:12px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden}
+  .bar-fill{
+    height:100%;border-radius:99px;width:0;
+    background:linear-gradient(90deg,var(--gold),#fde68a);
+    box-shadow:0 0 14px rgba(251,191,36,.5);
+    transition:width 1.4s cubic-bezier(.2,.8,.2,1);
+  }
+  .milestones{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .ms{font-size:11.5px;padding:5px 11px;border-radius:99px;border:1px solid var(--card-border);color:var(--muted);background:rgba(255,255,255,.03)}
+  .ms.done{border-color:rgba(74,222,128,.5);color:var(--green);background:rgba(74,222,128,.08)}
+  .goal .p-desc{color:var(--muted);font-size:13px;margin-top:8px;line-height:1.7}
+  .goal .routes{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .route{background:rgba(255,255,255,.03);border:1px solid var(--card-border);border-radius:14px;padding:13px 14px}
+  .route .r-top{display:flex;align-items:center;gap:9px}
+  .route .r-icon{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;background:rgba(77,159,255,.12);border:1px solid rgba(77,159,255,.3)}
+  .route .r-icon.shorts{background:rgba(244,114,182,.12);border-color:rgba(244,114,182,.32)}
+  .route .r-name{font-family:'Cairo',sans-serif;font-weight:800;font-size:14px;line-height:1.45}
+  .route .r-meta{color:var(--muted);font-size:12px;margin:6px 0 8px;line-height:1.6}
+  .route .r-na{display:inline-block;font-size:11.5px;color:#9ecbff;background:rgba(77,159,255,.08);border:1px dashed rgba(77,159,255,.35);border-radius:9px;padding:5px 9px}
+  .route-or{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11.5px;font-weight:700}
+  .route-or::before,.route-or::after{content:'';height:1px;flex:1;background:rgba(255,255,255,.09)}
+  .r-note{color:var(--muted);font-size:12px;line-height:1.8;margin-top:12px;border-top:1px dashed rgba(255,255,255,.09);padding-top:10px}
+  .r-note a{color:var(--lime);font-weight:700;text-decoration:none}
+  .g-foot{color:var(--muted);font-size:12px;line-height:1.8;margin-top:18px;border-top:1px dashed rgba(255,255,255,.09);padding-top:10px}
+  .sec-sub{color:var(--muted);font-size:12.5px;margin:-6px 0 14px;line-height:1.7}
+  .soon-chip{
+    display:inline-flex;align-items:center;gap:7px;margin-top:12px;
+    background:rgba(77,159,255,.1);border:1px solid rgba(77,159,255,.3);color:#9ecbff;
+    padding:7px 14px;border-radius:99px;font-size:12.5px;font-weight:700;
+  }
+
+  .chart-card{
+    background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);
+    padding:22px;backdrop-filter:blur(10px);
+  }
+  .chart-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+  .chart-note{color:var(--muted);font-size:12px}
+  .chart-box{position:relative;height:300px}
+
+  .platforms{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .plat{
+    background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);
+    padding:20px;backdrop-filter:blur(10px);display:flex;gap:14px;align-items:flex-start;
+    transition:transform .25s,border-color .25s;position:relative;overflow:hidden;
+  }
+  .plat:hover{transform:translateY(-3px)}
+  .plat .p-icon{
+    width:48px;height:48px;border-radius:14px;flex:none;overflow:hidden;
+    display:flex;align-items:center;justify-content:center;font-size:24px;
+  }
+  .plat .p-icon img{width:100%;height:100%;object-fit:cover}
+  .plat.yt .p-icon{background:rgba(255,82,82,.13);border:1px solid rgba(255,82,82,.35)}
+  .plat.tt .p-icon{background:rgba(37,244,238,.09);border:1px solid rgba(37,244,238,.3)}
+  .plat.fb .p-icon{background:rgba(77,159,255,.1);border:1px solid rgba(77,159,255,.32)}
+  .plat .p-name{font-weight:800;font-family:'Cairo',sans-serif;font-size:15.5px;padding-inline-end:60px;line-height:1.5}
+  .plat .p-handle{color:var(--muted);font-size:12.5px;direction:ltr;display:inline-block}
+  .plat .p-desc{color:var(--muted);font-size:13px;margin-top:6px;line-height:1.7}
+  .plat .p-stats{display:flex;gap:14px;margin-top:10px;flex-wrap:wrap}
+  .plat .p-stat{font-size:12px;color:var(--muted)}
+  .plat .p-stat b{color:var(--text);font-family:'Cairo',sans-serif;font-size:15px;display:block}
+  .badge-live{
+    position:absolute;top:16px;inset-inline-end:16px;
+    font-size:10.5px;font-weight:800;color:#052e12;background:linear-gradient(90deg,var(--green),var(--lime));
+    padding:4px 10px;border-radius:99px;
+  }
+  .badge-soon{
+    position:absolute;top:16px;inset-inline-end:16px;
+    font-size:10.5px;font-weight:700;color:var(--muted);
+    border:1px dashed rgba(255,255,255,.25);padding:4px 10px;border-radius:99px;
+  }
+  .plat a.p-link{color:var(--green);font-size:12.5px;font-weight:700;text-decoration:none;display:inline-block;margin-top:10px}
+  .plat a.p-link:hover{text-decoration:underline}
+
+  .board{
+    background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);
+    overflow:hidden;backdrop-filter:blur(10px);margin-bottom:18px;
+  }
+  .row{display:flex;align-items:center;gap:14px;padding:14px 18px;border-top:1px solid rgba(255,255,255,.05);transition:background .2s}
+  .row:first-child{border-top:none}
+  .row:hover{background:rgba(255,255,255,.03)}
+  .rank{
+    width:34px;height:34px;border-radius:11px;flex:none;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cairo',sans-serif;font-weight:900;font-size:15px;
+    background:rgba(255,255,255,.05);color:var(--muted);border:1px solid var(--card-border);
+  }
+  .rank.r1{background:linear-gradient(135deg,#f59e0b,#fde047);color:#451a03;border:none;box-shadow:0 4px 14px rgba(251,191,36,.35)}
+  .rank.r2{background:linear-gradient(135deg,#94a3b8,#e2e8f0);color:#1e293b;border:none}
+  .rank.r3{background:linear-gradient(135deg,#b45309,#f59e0b);color:#fff7ed;border:none}
+  .thumb{width:118px;aspect-ratio:16/9;border-radius:12px;object-fit:cover;flex:none;border:1px solid rgba(255,255,255,.1);background:#0a0f0c}
+  .v-meta{flex:1;min-width:0}
+  .v-title{
+    font-weight:700;font-size:14px;line-height:1.5;color:var(--text);text-decoration:none;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  }
+  .v-title:hover{color:var(--green)}
+  .v-date{color:var(--muted);font-size:11.5px;margin-top:3px}
+  .v-nums{display:flex;gap:8px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+  .chip{min-width:64px;text-align:center;background:rgba(255,255,255,.04);border:1px solid var(--card-border);border-radius:12px;padding:7px 10px}
+  .chip b{display:block;font-family:'Cairo',sans-serif;font-weight:800;font-size:15px}
+  .chip span{font-size:10.5px;color:var(--muted)}
   .chip.views b{color:var(--green)}
   .chip.likes b{color:#fda4af}
   .chip.comments b{color:#93c5fd}
@@ -229,7 +422,7 @@
         <h1>أصدقاء الغابة</h1>
         <div class="sub">لوحة متابعة قنوات الفريق — يوتيوب وتيك توك</div>
       </div>
-      <div class="live-chip"><span class="pulse"></span><span>تحديث تلقائي كل صباح</span></div>
+      <div class="live-chip"><span class="pulse"></span><span>تحديث تلقائي كل ٣٠ دقيقة</span></div>
     </div>
   </header>
 
@@ -259,7 +452,7 @@
         </div>
         <div class="bar-track"><div class="bar-fill" id="subsBar"></div></div>
         <div class="milestones" id="milestones"></div>
-        <div class="g-foot">الأرقام دي من البيانات العامة على يوتيوب — بتتحدّث تلقائيًا كل صباح بتوقيت القاهرة.</div>
+        <div class="g-foot">الأرقام دي من البيانات العامة على يوتيوب — بتتحدّث تلقائيًا كل ٣٠ دقيقة بتوقيت القاهرة.</div>
       </div>
       <div class="goal">
         <div class="g-head">
@@ -291,7 +484,7 @@
     <div class="chart-card">
       <div class="chart-head">
         <div class="sec-title" style="margin:0"><span class="bar"></span>منحنى النمو اليومي 📈</div>
-        <div class="chart-note">بيسجل الأرقام كل صباح بتوقيت القاهرة</div>
+        <div class="chart-note">بيسجل نقطة لكل يوم، وبيتقرأ كل ٣٠ دقيقة</div>
       </div>
       <div class="chart-box"><canvas id="growth"></canvas></div>
     </div>
@@ -308,13 +501,14 @@
   </section>
 
   <footer>
-    <span class="dot">●</span> البيانات بتتجدد تلقائيًا كل يوم — آخر تحديث: <span id="footUpdated">—</span><br>
+    <span class="dot">●</span> البيانات بتتجدد تلقائيًا كل ٣٠ دقيقة، آخر تحديث: <span id="footUpdated">—</span><br>
     اتعملت بحب لفريق أصدقاء الغابة 🌲
   </footer>
 </div>
 
 <script>
 const AR = n => Number(n||0).toLocaleString('ar-EG');
+const BOOT_TS = Date.now();
 const esc = s => String(s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const CH_COLORS = [
   {subs:'#4ade80', views:'#60a5fa'},
@@ -460,6 +654,13 @@ async function boot(){
       <div class="board">${rows}</div>`;
   }).join('');
 }
+// Keep an open page current: reload every 30 minutes, or when coming back after that long
+const REFRESH_MS = 30*60*1000;
+setTimeout(()=>{ if(!document.hidden) location.reload(); }, REFRESH_MS);
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden && Date.now()-BOOT_TS > REFRESH_MS) location.reload();
+});
+
 boot();
 </script>
 </body>
