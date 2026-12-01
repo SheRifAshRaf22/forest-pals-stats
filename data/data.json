@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01T15:08:51+00:00",
+ "updated_at": "2026-12-01T17:20:20+00:00",
  "channels": [
   {
    "id": "UCLWPbD1bMX5kMcuDIt47m8A",
@@ -8,8 +8,18 @@
    "avatar": "https://yt3.ggpht.com/apkJW3Ovr6oJTnBuqEuealoMU3-aN81nTJfgTBxMwwyLZVCIabG8Z2cz57tiGruJFl-QzzGS=s240-c-k-c0x00ffffff-no-rj",
    "subs": 6,
    "views": 26,
-   "video_count": 13,
+   "video_count": 14,
    "videos": [
+    {
+     "id": "yB-F9obgYMo",
+     "title": "الحلقة 5 | الأمان أولًا! الماء والطريق والبيت | أصدقاء الغابة للأطفال",
+     "published": "2026-12-01",
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=yB-F9obgYMo",
+     "thumbnail": "https://i.ytimg.com/vi/yB-F9obgYMo/mqdefault.jpg"
+    },
     {
      "id": "zVm5T0cnwbE",
      "title": "ماذا يوجد على يديك الآن؟ لماذا نغسل أيدينا؟ #Shorts",
@@ -147,15 +157,15 @@
    "title": "أسرار لم تُروَ | مصر - Untold Secrets | Egypt",
    "handle": "@UntoldSecretsEgypt",
    "avatar": "https://yt3.ggpht.com/yqEe0Ao0hnHe4UiEauQIDVgSSSUdGVe2Yb74EHIUdlq0WjaoPdPsznQCK9zrEBM2YJGk0apN6g=s240-c-k-c0x00ffffff-no-rj",
-   "subs": 10,
-   "views": 1616,
+   "subs": 12,
+   "views": 1682,
    "video_count": 13,
    "videos": [
     {
      "id": "o82ygrf43lI",
      "title": "الحلقة الرابعة | الحاكم بأمر الله: الخليفة اللي اختفى في الليل",
      "published": "2026-12-01",
-     "views": 6,
+     "views": 13,
      "likes": 0,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=o82ygrf43lI",
@@ -195,7 +205,7 @@
      "id": "7j379UkJsK4",
      "title": "الحلقة الثالثة | محمد علي باشا: باني مصر الحديثة ولا طاغية؟",
      "published": "2026-11-30",
-     "views": 37,
+     "views": 38,
      "likes": 1,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=7j379UkJsK4",
@@ -215,8 +225,8 @@
      "id": "PGtKcSbLJrM",
      "title": "ليلة ضرب الإسكندرية ١٨٨٢ | أحمد عرابي – الحلقة الثانية #shorts",
      "published": "2026-11-29",
-     "views": 43,
-     "likes": 3,
+     "views": 66,
+     "likes": 4,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=PGtKcSbLJrM",
      "thumbnail": "https://i.ytimg.com/vi/PGtKcSbLJrM/mqdefault.jpg"
@@ -225,7 +235,7 @@
      "id": "AF54HdhNwlE",
      "title": "ضابط ابن فلاح وقف في وجه حاكم مصر | أحمد عرابي – الحلقة الثانية #shorts",
      "published": "2026-11-29",
-     "views": 29,
+     "views": 30,
      "likes": 2,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=AF54HdhNwlE",
@@ -235,7 +245,7 @@
      "id": "rl-UX_A3tL8",
      "title": "حكمت مصر ٨٠ يوم بس.. ودي كانت نهايتها | شجر الدر – الحلقة الأولى #shorts",
      "published": "2026-11-29",
-     "views": 201,
+     "views": 202,
      "likes": 3,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=rl-UX_A3tL8",
@@ -275,7 +285,7 @@
      "id": "ns9y3j3GMnA",
      "title": "الحلقة الأولى | شجر الدر: الجارية اللي بقت ملكة مصر وحكمتها ٨٠ يوم",
      "published": "2026-11-28",
-     "views": 83,
+     "views": 84,
      "likes": 3,
      "comments": 1,
      "url": "https://www.youtube.com/watch?v=ns9y3j3GMnA",
