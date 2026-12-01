@@ -55,6 +55,19 @@
   @keyframes pulse{0%{transform:scale(.6);opacity:.8}100%{transform:scale(1.6);opacity:0}}
 
   section{margin-top:26px}
+  .channel-nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 24px}
+  .channel-nav a{color:var(--text);background:var(--card);border:1px solid var(--card-border);border-radius:999px;padding:8px 13px;text-decoration:none;font-weight:700;font-size:13px}
+  .channel-nav a:hover,.channel-nav a:focus-visible{border-color:var(--green);color:var(--green)}
+  .channel-block{margin-top:26px;scroll-margin-top:14px;--accent:var(--green)}
+  .channel-block+.channel-block{margin-top:44px;border-top:1px solid var(--card-border);padding-top:24px}
+  .channel-head{display:flex;align-items:center;gap:12px;padding:14px 16px;border:1px solid var(--card-border);border-inline-start:4px solid var(--accent);border-radius:16px;background:var(--card)}
+  .channel-head img{width:40px;height:40px;border-radius:50%;flex:none}
+  .channel-head h2{font-family:'Cairo',sans-serif;font-size:clamp(17px,4vw,24px);line-height:1.45}
+  .channel-head bdi{color:var(--muted);font-size:13px;display:inline-block}
+  .remaining{margin-top:10px;color:var(--text);font-weight:700;font-size:13px}
+  .channel-block .stat::before,.channel-block .sec-title .bar{background:var(--accent)}
+  .platforms .plat>div:last-child{min-width:0}
+  .platforms .p-name{overflow-wrap:anywhere}
   .sec-title{
     font-family:'Cairo',sans-serif;font-weight:800;font-size:19px;
     display:flex;align-items:center;gap:10px;margin-bottom:14px;
@@ -235,76 +248,11 @@
 
   <div id="err"></div>
 
-  <section id="secStats">
-    <div class="sec-title"><span class="bar"></span>أرقام اليوم <span class="who" id="statsWho"></span></div>
-    <div class="stats" id="stats"></div>
-  </section>
-
-  <section id="secGoals">
-    <div class="sec-title"><span class="bar"></span>الطريق لتحقيق الربح من يوتيوب 🎯 <span class="who" id="goalsWho"></span></div>
-    <div class="sec-sub">الشرطين مع بعض: ١٬٠٠٠ مشترك + واحد من الطريقين 👇</div>
-    <div class="goals">
-      <div class="goal">
-        <div class="g-head">
-          <div class="g-icon subs">👥</div>
-          <div>
-            <div class="g-title">١٬٠٠٠ مشترك</div>
-            <div class="g-sub">أول شرط لبرنامج شركاء يوتيوب</div>
-          </div>
-        </div>
-        <div class="g-nums">
-          <span class="g-now" id="subsNow">—</span>
-          <span class="g-target">من ١٬٠٠٠</span>
-          <span class="pct" id="subsPct"></span>
-        </div>
-        <div class="bar-track"><div class="bar-fill" id="subsBar"></div></div>
-        <div class="milestones" id="milestones"></div>
-        <div class="g-foot">الأرقام دي من بيانات يوتيوب العامة. التحديث مجدول كل ٣٠ دقيقة، لكن GitHub ممكن يأخّر بعض التحديثات أو يتخطّاها.</div>
-      </div>
-      <div class="goal">
-        <div class="g-head">
-          <div class="g-icon hours">🎯</div>
-          <div>
-            <div class="g-title">الشرط التاني: طريق من الاتنين يكفي</div>
-            <div class="g-sub">بعد ما توصل ١٬٠٠٠ مشترك</div>
-          </div>
-        </div>
-        <div class="routes">
-          <div class="route">
-            <div class="r-top"><span class="r-icon">⏱️</span><div class="r-name">٤٬٠٠٠ ساعة مشاهدة عامة مؤهَّلة</div></div>
-            <div class="r-meta">خلال آخر ١٢ شهرًا · فيديوهات عامة (Long-form)</div>
-            <span class="r-na">التقدّم مش متاح هنا — بيتحسب في Studio › Earn</span>
-          </div>
-          <div class="route-or">أو</div>
-          <div class="route">
-            <div class="r-top"><span class="r-icon shorts">📱</span><div class="r-name">١٠ مليون مشاهدة شورتس مؤهَّلة</div></div>
-            <div class="r-meta">خلال آخر ٩٠ يومًا · شورتس عامة</div>
-            <span class="r-na">التقدّم مش متاح هنا — بيتحسب في Studio › Earn</span>
-          </div>
-        </div>
-        <div class="r-note">ساعات مشاهدة الشورتس من الـ Shorts Feed مش بتتحسب ضمن الـ ٤٬٠٠٠ ساعة، وأرقام المشاهدات وساعات المشاهدة العامة اللي على الصفحة دي مش أرقام أهلية — الأهلية بتتحسب في YouTube Studio بس. <a href="https://support.google.com/youtube/answer/72851" target="_blank" rel="noopener">شروط يوتيوب الرسمية ↗</a></div>
-      </div>
-    </div>
-  </section>
-
-  <section>
-    <div class="chart-card">
-      <div class="chart-head">
-        <div class="sec-title" style="margin:0"><span class="bar"></span>منحنى النمو اليومي 📈</div>
-        <div class="chart-note">بيسجل نقطة لكل يوم حسب آخر بيانات متاحة</div>
-      </div>
-      <div class="chart-box"><canvas id="growth"></canvas></div>
-    </div>
-  </section>
-
+  <nav class="channel-nav" id="channelNav" aria-label="القنوات"></nav>
+  <main id="channelDetails"></main>
   <section>
     <div class="sec-title"><span class="bar"></span>قنواتنا ومنصاتنا 🌍</div>
     <div class="platforms" id="platforms"></div>
-  </section>
-
-  <section>
-    <div class="sec-title"><span class="bar"></span>ترتيب الفيديوهات 🏆</div>
-    <div id="boards"></div>
   </section>
 
   <footer>
@@ -335,36 +283,99 @@ async function boot(){
     return;
   }
   const channels = data.channels || [];
-  const primary = channels[0];
+  if (!channels.length){
+    document.getElementById('err').textContent = 'بيانات القنوات مش متاحة دلوقتي.';
+    return;
+  }
   const upd = new Date(data.updated_at).toLocaleString('ar-EG',{timeZone:'Africa/Cairo',dateStyle:'medium',timeStyle:'short'});
   document.getElementById('footUpdated').textContent = upd + ' بتوقيت القاهرة';
-  document.getElementById('statsWho').textContent = '— ' + primary.title;
-  document.getElementById('goalsWho').textContent = '— ' + primary.title;
-
-  // ---- Stat cards (primary channel) ----
-  const cards = [
-    {icon:'👥', num:primary.subs, lbl:'مشترك', key:'subs'},
-    {icon:'👀', num:primary.views, lbl:'مشاهدة', key:'views'},
-    {icon:'🎬', num:primary.video_count, lbl:'فيديو', key:'videos'},
-  ];
-  const histOf = id => (history||[]).filter(h=>h.channel===id).sort((a,b)=>a.date<b.date?-1:1);
-  const pHist = histOf(primary.id);
-  document.getElementById('stats').innerHTML = cards.map(c=>{
-    let trend = '<div class="trend dim">بداية التسجيل 🌱</div>';
-    if(pHist.length>=2){
-      const d = (pHist[pHist.length-1][c.key]||0)-(pHist[pHist.length-2][c.key]||0);
-      trend = d>0 ? `<div class="trend">▲ +${AR(d)} عن امبارح</div>` : '<div class="trend dim">ثابت عن امبارح</div>';
+  const histOf = id => (Array.isArray(history)?history:[]).filter(h=>h.channel===id).sort((a,b)=>a.date.localeCompare(b.date));
+  const snapshotDate = new Intl.DateTimeFormat('en-CA',{timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date(data.updated_at));
+  const cardsFor = (ch, dates) => [
+    {icon:'👥', num:ch.subs, lbl:'مشترك', key:'subs'},
+    {icon:'👀', num:ch.views, lbl:'مشاهدة', key:'views'},
+    {icon:'🎬', num:ch.video_count, lbl:'فيديو', key:'videos'},
+  ].map(c=>{
+    let trend = '<div class="trend dim">مفيش قراءة سابقة</div>';
+    const prior = dates.filter(row=>row.date<snapshotDate).at(-1);
+    if(prior){
+      const d = Number(c.num)-Number(prior[c.key]);
+      if(Number.isFinite(d)) trend = d>0 ? `<div class="trend">▲ +${AR(d)} عن آخر يوم متاح</div>` : d<0 ? `<div class="trend dim">▼ −${AR(-d)} عن آخر يوم متاح</div>` : '<div class="trend dim">ثابت عن آخر يوم متاح</div>';
     }
     return `<div class="stat"><div class="icon">${c.icon}</div><div class="num">${AR(c.num)}</div><div class="lbl">${c.lbl}</div>${trend}</div>`;
   }).join('');
-
-  // ---- Goal: 1000 subs (primary) ----
-  const pct = Math.min(100, primary.subs/1000*100);
-  document.getElementById('subsNow').textContent = AR(primary.subs);
-  document.getElementById('subsPct').textContent = pct.toLocaleString('ar-EG',{maximumFractionDigits:1})+'٪';
-  requestAnimationFrame(()=>{ document.getElementById('subsBar').style.width = Math.max(pct,1.5)+'%'; });
-  document.getElementById('milestones').innerHTML = [10,50,100,500,1000].map(m=>
-    `<span class="ms ${primary.subs>=m?'done':''}">${primary.subs>=m?'✓ ':''}${AR(m)} مشترك</span>`).join('');
+  document.getElementById('channelNav').innerHTML = channels.map((ch,i)=>
+    `<a href="#channel-${i}">${esc(ch.title)}</a>`).join('');
+  document.getElementById('channelDetails').innerHTML = channels.map((ch,i)=>{
+    const pct = Math.min(100,Math.max(0,Number(ch.subs)/10));
+    const remaining = Math.max(0,1000-Number(ch.subs));
+    const milestones = [10,50,100,500,1000].map(m=>
+      `<span class="ms ${ch.subs>=m?'done':''}">${ch.subs>=m?'✓ ':''}${AR(m)} مشترك</span>`).join('');
+    const title = esc(ch.title);
+    const accent = CH_COLORS[i % CH_COLORS.length].subs;
+    return `<article id="channel-${i}" class="channel-block" aria-labelledby="channel-title-${i}" style="--accent:${accent}">
+      <div class="channel-head">
+        ${ch.avatar?`<img src="${esc(ch.avatar)}" alt="" onerror="this.remove()">`:''}
+        <div><h2 id="channel-title-${i}">${title}</h2><bdi>${esc(ch.handle)}</bdi></div>
+      </div>
+      <section><h3 class="sec-title"><span class="bar"></span>أرقام اليوم</h3><div class="stats">${cardsFor(ch,histOf(ch.id))}</div></section>
+      <section><h3 class="sec-title"><span class="bar"></span>الطريق لتحقيق الربح من يوتيوب 🎯</h3>
+<div class="sec-sub">الشرطين مع بعض: ١٬٠٠٠ مشترك + واحد من الطريقين 👇</div>
+    <div class="goals">
+      <div class="goal">
+        <div class="g-head">
+          <div class="g-icon subs">👥</div>
+          <div>
+            <div class="g-title">١٬٠٠٠ مشترك</div>
+            <div class="g-sub">أول شرط لبرنامج شركاء يوتيوب</div>
+          </div>
+        </div>
+        <div class="g-nums">
+          <span class="g-now" >${AR(ch.subs)}</span>
+          <span class="g-target">من ١٬٠٠٠</span>
+          <span class="pct" >${pct.toLocaleString('ar-EG',{maximumFractionDigits:1})}٪</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <div class="remaining">${remaining ? `باقي ${AR(remaining)} مشترك علشان توصل للهدف` : `تم الوصول لهدف المشتركين`}</div>
+        <div class="milestones">${milestones}</div>
+        <div class="g-foot">الأرقام دي من بيانات يوتيوب العامة. التحديث مجدول كل ٣٠ دقيقة، لكن GitHub ممكن يأخّر بعض التحديثات أو يتخطّاها.</div>
+      </div>
+      <div class="goal">
+        <div class="g-head">
+          <div class="g-icon hours">🎯</div>
+          <div>
+            <div class="g-title">الشرط التاني: طريق من الاتنين يكفي</div>
+            <div class="g-sub">بعد ما توصل ١٬٠٠٠ مشترك</div>
+          </div>
+        </div>
+        <div class="routes">
+          <div class="route">
+            <div class="r-top"><span class="r-icon">⏱️</span><div class="r-name">٤٬٠٠٠ ساعة مشاهدة عامة مؤهَّلة</div></div>
+            <div class="r-meta">خلال آخر ١٢ شهرًا · فيديوهات عامة (Long-form)</div>
+            <span class="r-na">الرقم الحالي والمتبقي مش متاحين علنًا. راجع Studio › Earn.</span>
+          </div>
+          <div class="route-or">أو</div>
+          <div class="route">
+            <div class="r-top"><span class="r-icon shorts">📱</span><div class="r-name">١٠ مليون مشاهدة شورتس مؤهَّلة</div></div>
+            <div class="r-meta">خلال آخر ٩٠ يومًا · شورتس عامة</div>
+            <span class="r-na">الرقم الحالي والمتبقي مش متاحين علنًا. راجع Studio › Earn.</span>
+          </div>
+        </div>
+        <div class="r-note">ساعات مشاهدة الشورتس من الـ Shorts Feed مش بتتحسب ضمن الـ ٤٬٠٠٠ ساعة، وإجمالي المشاهدات على الصفحة دي مش مقياس للأهلية — الأهلية بتتحسب في YouTube Studio بس. <a href="https://support.google.com/youtube/answer/72851" target="_blank" rel="noopener">شروط يوتيوب الرسمية ↗</a></div>
+      </div>
+    </div>
+      </section>
+      <section class="chart-card">
+        <div class="chart-head">
+          <h3 class="sec-title" style="margin:0"><span class="bar"></span>منحنى النمو اليومي 📈</h3>
+          <div class="chart-note">نقطة لكل يوم حسب آخر بيانات متاحة</div>
+        </div>
+        <div class="chart-box" id="chart-${i}"><canvas id="growth-${i}" role="img" aria-label="منحنى المشتركين والمشاهدات لقناة ${title}"></canvas></div>
+      </section>
+      <section><h3 class="sec-title"><span class="bar"></span>ترتيب الفيديوهات حسب المشاهدات 🏆</h3>${boardFor(ch)}</section>
+    </article>`;
+  }).join('');
+  channels.forEach((ch,i)=>renderChart(histOf(ch.id),i));
 
   // ---- Platforms: one live YouTube card per channel + placeholders ----
   const ytCards = channels.map(ch=>`
@@ -402,46 +413,37 @@ async function boot(){
       </div>
     </div>`;
 
-  // ---- Chart: subs + views per channel ----
-  const allDates = [...new Set((history||[]).map(h=>h.date))].sort();
-  const ctx = document.getElementById('growth').getContext('2d');
-  const mkGrad = hex=>{
-    const r=parseInt(hex.slice(1,3),16), g=parseInt(hex.slice(3,5),16), b=parseInt(hex.slice(5,7),16);
-    const gr=ctx.createLinearGradient(0,0,0,280);
-    gr.addColorStop(0,`rgba(${r},${g},${b},.3)`); gr.addColorStop(1,`rgba(${r},${g},${b},0)`);
-    return gr;
-  };
-  const datasets = [];
-  channels.forEach((ch,i)=>{
-    const cmap = CH_COLORS[i % CH_COLORS.length];
-    const h = histOf(ch.id);
-    const byDate = Object.fromEntries(h.map(x=>[x.date,x]));
-    datasets.push({label:ch.title+' — مشتركين', data:allDates.map(d=>byDate[d]?byDate[d].subs:null),
-      borderColor:cmap.subs, backgroundColor:mkGrad(cmap.subs), fill:i===0, tension:.4, borderWidth:2.5,
-      pointRadius:4, pointBackgroundColor:cmap.subs, spanGaps:true});
-    datasets.push({label:ch.title+' — مشاهدات', data:allDates.map(d=>byDate[d]?byDate[d].views:null),
-      borderColor:cmap.views, borderDash:[6,4], fill:false, tension:.4, borderWidth:2,
-      pointRadius:3, pointBackgroundColor:cmap.views, spanGaps:true});
-  });
+}
+
+function renderChart(h,i){
+  if (!h.length || typeof Chart === 'undefined'){
+    document.getElementById('chart-'+i).outerHTML='<div class="empty">منحنى النمو مش متاح دلوقتي.</div>';
+    return;
+  }
+  const cmap = CH_COLORS[i % CH_COLORS.length];
+  const ctx = document.getElementById('growth-'+i).getContext('2d');
   Chart.defaults.font.family = "'Tajawal',sans-serif";
   Chart.defaults.color = '#9db8a8';
   new Chart(ctx,{
     type:'line',
-    data:{labels:allDates, datasets},
+    data:{labels:h.map(d=>d.date),datasets:[
+      {label:'مشتركين (يمين)',data:h.map(d=>d.subs),yAxisID:'subs',borderColor:cmap.subs,backgroundColor:cmap.subs,tension:.35,borderWidth:2.5,pointRadius:4},
+      {label:'مشاهدات (شمال)',data:h.map(d=>d.views),yAxisID:'views',borderColor:cmap.views,backgroundColor:cmap.views,borderDash:[6,4],tension:.35,borderWidth:2,pointRadius:3},
+    ]},
     options:{
-      responsive:true, maintainAspectRatio:false,
-      interaction:{mode:'index',intersect:false},
+      responsive:true, maintainAspectRatio:false, interaction:{mode:'index',intersect:false},
       plugins:{legend:{position:'top',align:'end',labels:{usePointStyle:true,pointStyleWidth:8,boxHeight:6,padding:14,font:{size:11.5}}}},
       scales:{
         x:{grid:{color:'rgba(255,255,255,.05)'},ticks:{font:{size:11}}},
-        y:{beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'},ticks:{font:{size:11},callback:v=>AR(v)}},
+        subs:{position:'right',beginAtZero:true,grid:{color:'rgba(255,255,255,.05)'},ticks:{precision:0,color:cmap.subs,callback:v=>AR(v)}},
+        views:{position:'left',beginAtZero:true,grid:{drawOnChartArea:false},ticks:{precision:0,color:cmap.views,callback:v=>AR(v)}},
       }
     }
   });
+}
 
-  // ---- Leaderboards: top 10 per channel ----
-  const medals = ['r1','r2','r3'];
-  document.getElementById('boards').innerHTML = channels.map(ch=>{
+function boardFor(ch){
+    const medals = ['r1','r2','r3'];
     const vids = [...(ch.videos||[])].sort((a,b)=>b.views-a.views || b.likes-a.likes).slice(0,10);
     const rows = vids.length ? vids.map((v,i)=>`
       <div class="row">
@@ -457,9 +459,7 @@ async function boot(){
           <div class="chip comments"><b>${AR(v.comments)}</b><span>تعليق</span></div>
         </div>
       </div>`).join('') : '<div class="empty">لسه مفيش فيديوهات على القناة دي.</div>';
-    return `<div class="sec-title" style="margin-top:18px"><span class="bar"></span>${esc(ch.title)} <span class="who">${esc(ch.handle)}</span></div>
-      <div class="board">${rows}</div>`;
-  }).join('');
+    return `<div class="board">${rows}</div>`;
 }
 // Keep an open page current: reload every 30 minutes, or when coming back after that long
 const REFRESH_MS = 30*60*1000;
