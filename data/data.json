@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-01T10:13:20+00:00",
+ "updated_at": "2026-12-01T12:48:18+00:00",
  "channels": [
   {
    "id": "UCLWPbD1bMX5kMcuDIt47m8A",
@@ -147,10 +147,20 @@
    "title": "أسرار لم تُروَ | مصر - Untold Secrets | Egypt",
    "handle": "@UntoldSecretsEgypt",
    "avatar": "https://yt3.ggpht.com/yqEe0Ao0hnHe4UiEauQIDVgSSSUdGVe2Yb74EHIUdlq0WjaoPdPsznQCK9zrEBM2YJGk0apN6g=s240-c-k-c0x00ffffff-no-rj",
-   "subs": 8,
+   "subs": 9,
    "views": 1616,
-   "video_count": 12,
+   "video_count": 13,
    "videos": [
+    {
+     "id": "o82ygrf43lI",
+     "title": "الحلقة الرابعة | الحاكم بأمر الله: الخليفة اللي اختفى في الليل",
+     "published": "2026-12-01",
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=o82ygrf43lI",
+     "thumbnail": "https://i.ytimg.com/vi/o82ygrf43lI/mqdefault.jpg"
+    },
     {
      "id": "vWtKDQ4DqQc",
      "title": "وليمة عشاء انتهت بالنار | محمد علي – الحلقة الثالثة #shorts",
@@ -185,7 +195,7 @@
      "id": "7j379UkJsK4",
      "title": "الحلقة الثالثة | محمد علي باشا: باني مصر الحديثة ولا طاغية؟",
      "published": "2026-11-30",
-     "views": 33,
+     "views": 34,
      "likes": 1,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=7j379UkJsK4",
@@ -205,8 +215,8 @@
      "id": "PGtKcSbLJrM",
      "title": "ليلة ضرب الإسكندرية ١٨٨٢ | أحمد عرابي – الحلقة الثانية #shorts",
      "published": "2026-11-29",
-     "views": 8,
-     "likes": 0,
+     "views": 41,
+     "likes": 3,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=PGtKcSbLJrM",
      "thumbnail": "https://i.ytimg.com/vi/PGtKcSbLJrM/mqdefault.jpg"
@@ -215,8 +225,8 @@
      "id": "AF54HdhNwlE",
      "title": "ضابط ابن فلاح وقف في وجه حاكم مصر | أحمد عرابي – الحلقة الثانية #shorts",
      "published": "2026-11-29",
-     "views": 3,
-     "likes": 1,
+     "views": 12,
+     "likes": 2,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=AF54HdhNwlE",
      "thumbnail": "https://i.ytimg.com/vi/AF54HdhNwlE/mqdefault.jpg"
