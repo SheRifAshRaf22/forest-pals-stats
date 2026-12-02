@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-02T13:05:58+00:00",
+ "updated_at": "2026-12-02T15:21:01+00:00",
  "channels": [
   {
    "id": "UCLWPbD1bMX5kMcuDIt47m8A",
@@ -8,8 +8,18 @@
    "avatar": "https://yt3.ggpht.com/apkJW3Ovr6oJTnBuqEuealoMU3-aN81nTJfgTBxMwwyLZVCIabG8Z2cz57tiGruJFl-QzzGS=s240-c-k-c0x00ffffff-no-rj",
    "subs": 7,
    "views": 27,
-   "video_count": 15,
+   "video_count": 16,
    "videos": [
+    {
+     "id": "QEiXMcj3hsY",
+     "title": "الحلقة 6 | الطعام الصحي! الحليب والفطور والملح والألياف | أصدقاء الغابة",
+     "published": "2026-12-02",
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=QEiXMcj3hsY",
+     "thumbnail": "https://i.ytimg.com/vi/QEiXMcj3hsY/mqdefault.jpg"
+    },
     {
      "id": "toTIo9sIoQM",
      "title": "متى نغسل أيدينا؟ قد تتفاجأ! #Shorts",
@@ -167,7 +177,7 @@
    "title": "أسرار لم تُروَ | مصر - Untold Secrets | Egypt",
    "handle": "@UntoldSecretsEgypt",
    "avatar": "https://yt3.ggpht.com/yqEe0Ao0hnHe4UiEauQIDVgSSSUdGVe2Yb74EHIUdlq0WjaoPdPsznQCK9zrEBM2YJGk0apN6g=s240-c-k-c0x00ffffff-no-rj",
-   "subs": 16,
+   "subs": 17,
    "views": 1826,
    "video_count": 16,
    "videos": [
@@ -175,8 +185,8 @@
      "id": "JUN-I_Ajdq0",
      "title": "ليلة اختفى فيها الحاكم بأمر الله… ومحدش شاف جثته #Shorts #شورتس",
      "published": "2026-12-02",
-     "views": 0,
-     "likes": 0,
+     "views": 84,
+     "likes": 3,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=JUN-I_Ajdq0",
      "thumbnail": "https://i.ytimg.com/vi/JUN-I_Ajdq0/mqdefault.jpg"
@@ -185,8 +195,8 @@
      "id": "fzItK9ALVn8",
      "title": "الراجل اللي منع الملوخية هو نفسه اللي بنى دار الحكمة #Shorts #شورتس",
      "published": "2026-12-02",
-     "views": 2,
-     "likes": 0,
+     "views": 10,
+     "likes": 1,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=fzItK9ALVn8",
      "thumbnail": "https://i.ytimg.com/vi/fzItK9ALVn8/mqdefault.jpg"
@@ -225,7 +235,7 @@
      "id": "JBk_yugmEv0",
      "title": "احتلوا إسكندرية.. وانكسروا في رشيد | محمد علي – الحلقة الثالثة #shorts",
      "published": "2026-11-30",
-     "views": 1193,
+     "views": 1194,
      "likes": 14,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=JBk_yugmEv0",
@@ -235,7 +245,7 @@
      "id": "qFHC-88Wy7g",
      "title": "يتيم من كافالا.. اللي بقى حاكم مصر | محمد علي – الحلقة الثالثة #shorts",
      "published": "2026-11-30",
-     "views": 13,
+     "views": 12,
      "likes": 1,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=qFHC-88Wy7g",
@@ -245,7 +255,7 @@
      "id": "7j379UkJsK4",
      "title": "الحلقة الثالثة | محمد علي باشا: باني مصر الحديثة ولا طاغية؟",
      "published": "2026-11-30",
-     "views": 58,
+     "views": 62,
      "likes": 2,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=7j379UkJsK4",
@@ -315,7 +325,7 @@
      "id": "aBQMfuFOOlc",
      "title": "الحلقة الثانية | أحمد عرابي: الضابط اللي وقف في وجه الخديوي",
      "published": "2026-11-29",
-     "views": 30,
+     "views": 31,
      "likes": 4,
      "comments": 2,
      "url": "https://www.youtube.com/watch?v=aBQMfuFOOlc",
