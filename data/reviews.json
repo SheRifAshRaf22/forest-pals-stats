@@ -1,0 +1,6 @@
+{
+  "updated_at": "2026-12-07",
+  "rules_file": "Video_Rules_Consolidated",
+  "schema_note": "لإضافة مراجعة: ضيف عنصر جديد في أول مصفوفة reviews. الحقول: id (ثابت للفيديو)، date (YYYY-MM-DD)، channel (untold-secrets أو forest-pals)، episode (زي Ep10)، title، runtime_seconds، rules_version، verdict (pass أو fail)، verdict_text (سطر واحد)، failed_rules [{rule, name, at (الثانية بالرقم)، note}]، attempt (1 أول مراجعة، 2 لو اتراجع تاني بعد التعديل).",
+  "reviews": []
+}
