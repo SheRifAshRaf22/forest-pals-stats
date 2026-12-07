@@ -1013,4 +1013,4 @@ document.querySelectorAll('[data-dl]').forEach((b) => b.addEventListener('click'
 if (typeof VideoDecoder === 'undefined') {
   fail('المتصفح ده مش بيدعم فحص الفيديو.', 'افتح الصفحة في Chrome على الأندرويد أو على الكمبيوتر.');
   $('start').disabled = true;
-  }
+}
