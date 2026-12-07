@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08130d">
+<title>سجل مراجعة الفيديوهات | أسرار لم تُروَ وأصدقاء الغابة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08130d; --bg2:#0d1f15;
+  --card:rgba(255,255,255,.045); --card-border:rgba(255,255,255,.09);
+  --text:#eaf5ee; --muted:#9db8a8;
+  --green:#4ade80; --lime:#a3e635; --gold:#fbbf24; --red:#f87171; --red-dim:rgba(248,113,113,.14);
+  --radius:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(1000px 500px at 85% -10%, rgba(74,222,128,.14), transparent 60%),
+    radial-gradient(800px 400px at 0% 0%, rgba(163,230,53,.08), transparent 55%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  background-attachment:fixed;
+  color:var(--text); min-height:100vh; padding-bottom:40px;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+a{color:var(--lime)}
+
+header{padding:26px 0 4px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{
+  width:54px;height:54px;border-radius:16px;flex:none;
+  background:linear-gradient(135deg,#16a34a,#4ade80 55%,#a3e635);
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  box-shadow:0 8px 28px rgba(74,222,128,.35), inset 0 1px 0 rgba(255,255,255,.35);
+}
+.brand h1{
+  font-family:'Cairo',sans-serif;font-weight:900;
+  font-size:clamp(21px,5.6vw,28px);line-height:1.25;
+  background:linear-gradient(90deg,#fff,#b7f5cd);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.brand .sub{color:var(--muted);font-size:13px;margin-top:3px}
+
+/* summary */
+.summary{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.stat{
+  background:var(--card);border:1px solid var(--card-border);border-radius:16px;
+  padding:14px 14px 12px;position:relative;overflow:hidden;
+}
+.stat::before{content:'';position:absolute;inset:0 0 auto 0;height:3px;background:linear-gradient(90deg,var(--green),var(--lime));opacity:.85}
+.stat.wide{grid-column:1 / -1}
+.stat .num{font-family:'Cairo',sans-serif;font-weight:900;font-size:clamp(24px,7vw,32px);line-height:1.1}
+.stat .num small{font-size:.5em;font-weight:700;color:var(--muted);margin-inline-start:2px}
+.stat .lbl{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.45}
+.stat .num.red{color:var(--red)}
+.stat .num.green{color:var(--green)}
+
+/* filter */
+.filters{display:flex;gap:8px;margin:18px 0 4px;flex-wrap:wrap}
+.filters button{
+  font-family:inherit;font-size:13px;font-weight:700;color:var(--text);
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:999px;padding:8px 14px;cursor:pointer;
+}
+.filters button[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:rgba(74,222,128,.1)}
+
+/* review card */
+.reviews{margin-top:14px;display:flex;flex-direction:column;gap:14px}
+.review{
+  position:relative;
+  background:var(--card);border:1px solid var(--card-border);
+  border-radius:var(--radius);padding:16px 16px 14px;
+  border-inline-start:5px solid var(--muted);
+}
+.review.pass{border-inline-start-color:var(--green);background:linear-gradient(180deg,rgba(74,222,128,.07),rgba(255,255,255,.03))}
+.review.fail{border-inline-start-color:var(--red);background:linear-gradient(180deg,rgba(248,113,113,.09),rgba(255,255,255,.03))}
+
+.r-head{display:flex;align-items:flex-start;gap:10px}
+.verdict-badge{
+  flex:none;display:inline-flex;align-items:center;gap:6px;
+  font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;
+  padding:7px 12px;border-radius:999px;white-space:nowrap;
+}
+.review.pass .verdict-badge{background:rgba(74,222,128,.16);color:var(--green);border:1px solid rgba(74,222,128,.4)}
+.review.fail .verdict-badge{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,.45)}
+.verdict-badge .mark{font-size:15px;line-height:1}
+
+.r-title{font-family:'Cairo',sans-serif;font-weight:800;font-size:16.5px;line-height:1.5;flex:1;min-width:0;overflow-wrap:anywhere}
+.r-ep{display:block;color:var(--muted);font-size:12px;font-weight:700;margin-top:3px;font-family:'Tajawal',sans-serif}
+
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.chip{
+  display:inline-flex;align-items:center;gap:5px;
+  background:rgba(255,255,255,.05);border:1px solid var(--card-border);
+  border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--muted);
+}
+.chip b{color:var(--text);font-weight:700}
+.chip.us{color:#ffd479;border-color:rgba(251,191,36,.32);background:rgba(251,191,36,.08)}
+.chip.fp{color:#a3e635;border-color:rgba(163,230,53,.3);background:rgba(163,230,53,.08)}
+
+.verdict-line{
+  margin-top:11px;font-size:14px;line-height:1.6;font-weight:500;
+  padding:10px 12px;border-radius:12px;background:rgba(0,0,0,.22);
+}
+.review.pass .verdict-line{color:#c8f7d8}
+.review.fail .verdict-line{color:#ffd9d9}
+
+.fails{margin-top:12px}
+.fails h3{
+  font-family:'Cairo',sans-serif;font-size:13px;font-weight:800;color:var(--red);
+  display:flex;align-items:center;gap:7px;margin-bottom:8px;
+}
+.fails h3 .count{
+  background:var(--red-dim);border:1px solid rgba(248,113,113,.4);
+  border-radius:999px;padding:1px 8px;font-size:11.5px;
+}
+.fail-item{
+  display:flex;gap:10px;align-items:flex-start;
+  padding:9px 0;border-top:1px dashed rgba(255,255,255,.09);
+}
+.fail-item:first-of-type{border-top:none}
+.time-badge{
+  flex:none;font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;
+  background:rgba(248,113,113,.16);color:#ffb4b4;
+  border:1px solid rgba(248,113,113,.35);
+  border-radius:9px;padding:4px 8px;min-width:60px;text-align:center;
+  direction:ltr;
+}
+.fail-body{min-width:0;flex:1}
+.fail-rule{font-size:12px;color:var(--muted);font-weight:700;margin-bottom:2px}
+.fail-note{font-size:13.5px;line-height:1.55;overflow-wrap:anywhere}
+.fail-sec{font-size:11px;color:var(--muted);margin-top:3px;direction:ltr;text-align:right}
+
+.empty{
+  margin-top:18px;background:var(--card);border:1px dashed var(--card-border);
+  border-radius:var(--radius);padding:26px 18px;text-align:center;
+}
+.empty .ico{font-size:34px;margin-bottom:10px}
+.empty h2{font-family:'Cairo',sans-serif;font-size:17px;margin-bottom:8px}
+.empty p{color:var(--muted);font-size:13.5px;line-height:1.7}
+
+footer{margin-top:26px;color:var(--muted);font-size:11.5px;line-height:1.7;text-align:center}
+footer .dot{opacity:.5;margin:0 6px}
+@media (min-width:560px){
+  .summary{grid-template-columns:repeat(3,1fr)}
+  .stat.wide{grid-column:auto}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🎬</div>
+      <div>
+        <h1>سجل مراجعة الفيديوهات</h1>
+        <div class="sub">كل فيديو اتراجع على قواعد الفيديو الثابتة — النتيجة والقواعد اللي فشلت بالثانية</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="summary" id="summary" aria-label="ملخص"></section>
+
+  <div class="filters" id="filters" role="group" aria-label="فلتر">
+    <button data-filter="all" aria-pressed="true">الكل</button>
+    <button data-filter="fail" aria-pressed="false">اللي فشلت</button>
+    <button data-filter="pass" aria-pressed="false">اللي نجحت</button>
+  </div>
+
+  <section class="reviews" id="reviews" aria-live="polite"></section>
+
+  <footer id="foot"></footer>
+</div>
+
+<script>
+(function(){
+  var CHANNELS = {
+    'untold-secrets': {name:'أسرار لم تُروَ', cls:'us', ep:'Ep'},
+    'forest-pals':     {name:'أصدقاء الغابة', cls:'fp', ep:'Ep'}
+  };
+
+  function fmtClock(v){
+    if (v === null || v === undefined || v === '') return '';
+    if (typeof v === 'string'){
+      if (v.indexOf(':') > -1) return v;
+      v = Number(v);
+    }
+    v = Math.round(Number(v));
+    if (!isFinite(v) || v < 0) return '';
+    var h = Math.floor(v/3600), m = Math.floor((v%3600)/60), s = v%60;
+    function p(n){ return (n<10?'0':'')+n; }
+    return h ? (h+':'+p(m)+':'+p(s)) : (m+':'+p(s));
+  }
+
+  function secsOf(item){
+    if (item.at !== undefined && item.at !== null && item.at !== '') return item.at;
+    if (item.seconds !== undefined) return item.seconds;
+    return null;
+  }
+
+  function fmtDate(d){
+    if (!d) return '';
+    var dt = new Date(d + (d.length === 10 ? 'T00:00:00' : ''));
+    if (isNaN(dt)) return d;
+    try {
+      return new Intl.DateTimeFormat('ar-EG', {day:'numeric', month:'long', year:'numeric'}).format(dt);
+    } catch(e){
+      return dt.toLocaleDateString('ar-EG');
+    }
+  }
+
+  function el(tag, cls, text){
+    var n = document.createElement(tag);
+    if (cls) n.className = cls;
+    if (text !== undefined && text !== null) n.textContent = text;
+    return n;
+  }
+
+  var DATA = null;
+
+  function entries(){
+    var list = (DATA && DATA.reviews) ? DATA.reviews.slice() : [];
+    list.forEach(function(r, i){
+      r._attempt = (typeof r.attempt === 'number' && r.attempt > 0) ? r.attempt : 1;
+      r._key = r.id || r.video_id || ('x' + i);
+      r._sort = Date.parse(r.date || '') || 0;
+    });
+    list.sort(function(a, b){
+      if (b._sort !== a._sort) return b._sort - a._sort;
+      return (b._attempt - a._attempt);
+    });
+    return list;
+  }
+
+  function latestPerVideo(list){
+    var byKey = {};
+    list.forEach(function(r){
+      var cur = byKey[r._key];
+      if (!cur || r._attempt > cur._attempt || (r._attempt === cur._attempt && r._sort > cur._sort)) byKey[r._key] = r;
+    });
+    return Object.keys(byKey).map(function(k){ return byKey[k]; });
+  }
+
+  function firstPerVideo(list){
+    var byKey = {};
+    list.forEach(function(r){
+      var cur = byKey[r._key];
+      if (!cur || r._attempt < cur._attempt || (r._attempt === cur._attempt && r._sort < cur._sort)) byKey[r._key] = r;
+    });
+    return Object.keys(byKey).map(function(k){ return byKey[k]; });
+  }
+
+  function computeSummary(list){
+    var latest = latestPerVideo(list);
+    var first = firstPerVideo(list);
+    var reviewed = latest.length;
+    var firstPass = first.filter(function(r){ return r.verdict === 'pass'; }).length;
+
+    var counts = {}, names = {};
+    latest.forEach(function(r){
+      (r.failed_rules || []).forEach(function(f){
+        var code = (f.rule || f.name || '—');
+        counts[code] = (counts[code] || 0) + 1;
+        names[code] = f.name || '';
+      });
+    });
+    var top = null;
+    Object.keys(counts).forEach(function(code){
+      if (!top || counts[code] > counts[top.code]) top = {code:code, name:names[code], count:counts[code]};
+    });
+    return {reviewed:reviewed, firstPass:firstPass, top:top, fails:list.length};
+  }
+
+  function renderSummary(list){
+    var box = document.getElementById('summary');
+    box.innerHTML = '';
+    var s = computeSummary(list);
+
+    var a = el('div', 'stat');
+    a.appendChild(el('div', 'num', String(s.reviewed)));
+    a.appendChild(el('div', 'lbl', 'فيديو اتراجع'));
+    box.appendChild(a);
+
+    var b = el('div', 'stat');
+    var bn = el('div', 'num green', String(s.firstPass));
+    b.appendChild(bn);
+    b.appendChild(el('div', 'lbl', 'عدّت من أول مرة'));
+    box.appendChild(b);
+
+    var c = el('div', 'stat wide');
+    if (s.top){
+      c.appendChild(el('div', 'num red', String(s.top.count) + '×'));
+      c.appendChild(el('div', 'lbl', 'أكتر قاعدة بتفشل: ' + (s.top.name ? s.top.name + ' (' + s.top.code + ')' : s.top.code)));
+    } else {
+      c.appendChild(el('div', 'num', '—'));
+      c.appendChild(el('div', 'lbl', 'أكتر قاعدة بتفشل: مفيش فشل مسجّل'));
+    }
+    box.appendChild(c);
+  }
+
+  function renderCard(r){
+    var ch = CHANNELS[r.channel] || {name:r.channel || '—', cls:'', ep:'Ep'};
+    var pass = r.verdict === 'pass';
+    var card = el('article', 'review ' + (pass ? 'pass' : 'fail'));
+
+    var head = el('div', 'r-head');
+    var badge = el('div', 'verdict-badge');
+    badge.appendChild(el('span', 'mark', pass ? '✓' : '✗'));
+    badge.appendChild(el('span', null, pass ? 'نجح' : 'فشل'));
+    head.appendChild(badge);
+
+    var t = el('div', 'r-title');
+    var title = r.title || r.episode || '—';
+    t.appendChild(document.createTextNode(title));
+    var sub = [];
+    if (r.episode && r.title) sub.push(r.episode);
+    if (r.attempt > 1) sub.push('مراجعة تانية بعد التعديل');
+    if (sub.length) t.appendChild(el('span', 'r-ep', sub.join(' · ')));
+    head.appendChild(t);
+    card.appendChild(head);
+
+    var meta = el('div', 'meta');
+    var cCh = el('span', 'chip ' + ch.cls);
+    cCh.appendChild(document.createTextNode(ch.name));
+    meta.appendChild(cCh);
+
+    if (r.date){
+      var cD = el('span', 'chip');
+      cD.appendChild(el('b', null, 'التاريخ: '));
+      cD.appendChild(document.createTextNode(fmtDate(r.date)));
+      meta.appendChild(cD);
+    }
+    if (r.runtime !== undefined || r.runtime_seconds !== undefined){
+      var cR = el('span', 'chip');
+      cR.appendChild(el('b', null, 'المدة: '));
+      cR.appendChild(document.createTextNode(fmtClock(r.runtime_seconds !== undefined ? r.runtime_seconds : r.runtime)));
+      meta.appendChild(cR);
+    }
+    var cV = el('span', 'chip');
+    cV.appendChild(el('b', null, 'نسخة القواعد: '));
+    cV.appendChild(document.createTextNode(r.rules_version || '—'));
+    meta.appendChild(cV);
+    card.appendChild(meta);
+
+    var fails = r.failed_rules || [];
+    var verdictText = r.verdict_text || (pass
+      ? 'مطابق للقواعد — مفيش ولا قاعدة فشلت.'
+      : 'مش مطابق للقواعد — ' + fails.length + (fails.length === 1 ? ' قاعدة فشلت.' : ' قواعد فشلت.'));
+    card.appendChild(el('div', 'verdict-line', verdictText));
+
+    if (fails.length){
+      var wrapF = el('div', 'fails');
+      var h = el('h3');
+      h.appendChild(document.createTextNode('القواعد اللي فشلت'));
+      h.appendChild(el('span', 'count', String(fails.length)));
+      wrapF.appendChild(h);
+
+      fails.forEach(function(f){
+        var item = el('div', 'fail-item');
+        var secs = secsOf(f);
+        var tb = el('div', 'time-badge', fmtClock(secs) || '—');
+        item.appendChild(tb);
+
+        var body = el('div', 'fail-body');
+        var ruleLabel = [];
+        if (f.rule) ruleLabel.push(f.rule);
+        if (f.name) ruleLabel.push(f.name);
+        if (ruleLabel.length) body.appendChild(el('div', 'fail-rule', ruleLabel.join(' — ')));
+        body.appendChild(el('div', 'fail-note', f.note || f.description || ''));
+        if (secs !== null && secs !== '' && isFinite(Number(secs))){
+          body.appendChild(el('div', 'fail-sec', 'الثانية ' + Math.round(Number(secs))));
+        }
+        item.appendChild(body);
+        wrapF.appendChild(item);
+      });
+      card.appendChild(wrapF);
+    }
+    return card;
+  }
+
+  var currentFilter = 'all';
+
+  function renderList(){
+    var list = entries();
+    var box = document.getElementById('reviews');
+    box.innerHTML = '';
+    var shown = list.filter(function(r){
+      if (currentFilter === 'all') return true;
+      return r.verdict === currentFilter;
+    });
+
+    if (!list.length){
+      var e = el('div', 'empty');
+      e.appendChild(el('div', 'ico', '🎬'));
+      e.appendChild(el('h2', null, 'لسه مفيش مراجعات مسجّلة'));
+      e.appendChild(el('p', null, 'أول ما المراجع يخلص فيديو، نتيجته بتظهر هنا: التاريخ، القناة، الحلقة، المدة، نسخة القواعد، والقواعد اللي فشلت بالثانية.'));
+      box.appendChild(e);
+      return;
+    }
+    if (!shown.length){
+      box.appendChild(el('div', 'empty', 'مفيش فيديوهات في الفلتر ده.'));
+      return;
+    }
+    shown.forEach(function(r){ box.appendChild(renderCard(r)); });
+  }
+
+  function renderFooter(){
+    var f = document.getElementById('foot');
+    f.innerHTML = '';
+    if (DATA && DATA.updated_at){
+      var d = document.createElement('div');
+      d.textContent = 'آخر تحديث للسجل: ' + fmtDate(String(DATA.updated_at).slice(0,10));
+      f.appendChild(d);
+    }
+    var line = document.createElement('div');
+    line.appendChild(document.createTextNode('سجل مراجعة الفيديوهات'));
+    line.appendChild(el('span', 'dot', '·'));
+    line.appendChild(document.createTextNode('القواعد المرجعية: Video_Rules_Consolidated'));
+    f.appendChild(line);
+  }
+
+  document.getElementById('filters').addEventListener('click', function(ev){
+    var btn = ev.target.closest('button[data-filter]');
+    if (!btn) return;
+    currentFilter = btn.getAttribute('data-filter');
+    Array.prototype.forEach.call(this.querySelectorAll('button'), function(b){
+      b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+    });
+    renderList();
+  });
+
+  function boot(data){
+    DATA = data || {};
+    if (!Array.isArray(DATA.reviews)) DATA.reviews = [];
+    var list = entries();
+    renderSummary(list);
+    renderList();
+    renderFooter();
+  }
+
+  fetch('data/reviews.json', {cache:'no-store'})
+    .then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+    .then(boot)
+    .catch(function(err){
+      boot({reviews:[]});
+      var f = document.getElementById('foot');
+      var w = document.createElement('div');
+      w.style.color = '#fbbf24';
+      w.textContent = 'تعذّر تحميل ملف المراجعات (data/reviews.json) — ' + err.message;
+      f.appendChild(w);
+    });
+})();
+</script>
+</body>
+</html>
