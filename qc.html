@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#08130d">
+<title>فحص الفيديو | أسرار لم تُروَ وأصدقاء الغابة</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;800;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#08130d; --bg2:#0d1f15;
+  --card:rgba(255,255,255,.045); --card-border:rgba(255,255,255,.09);
+  --text:#eaf5ee; --muted:#9db8a8;
+  --green:#4ade80; --lime:#a3e635; --gold:#fbbf24; --red:#f87171; --red-dim:rgba(248,113,113,.14);
+  --radius:20px;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'Tajawal','Segoe UI',Tahoma,Arial,sans-serif;
+  background:
+    radial-gradient(1000px 500px at 85% -10%, rgba(74,222,128,.14), transparent 60%),
+    radial-gradient(800px 400px at 0% 0%, rgba(163,230,53,.08), transparent 55%),
+    linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  background-attachment:fixed;
+  color:var(--text); min-height:100vh; padding-bottom:40px;
+  -webkit-text-size-adjust:100%;
+}
+.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+a{color:var(--lime)}
+header{padding:26px 0 4px}
+.brand{display:flex;align-items:center;gap:14px}
+.logo{width:54px;height:54px;border-radius:16px;flex:none;
+  background:linear-gradient(135deg,#16a34a,#4ade80 55%,#a3e635);
+  display:flex;align-items:center;justify-content:center;font-size:26px;
+  box-shadow:0 8px 28px rgba(74,222,128,.35), inset 0 1px 0 rgba(255,255,255,.35);}
+.brand h1{font-family:'Cairo',sans-serif;font-weight:900;font-size:clamp(20px,5.4vw,27px);line-height:1.25;
+  background:linear-gradient(90deg,#fff,#b7f5cd);-webkit-background-clip:text;background-clip:text;color:transparent;}
+.brand .sub{color:var(--muted);font-size:13px;margin-top:3px}
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);padding:16px;margin-top:16px}
+.card h2{font-family:'Cairo',sans-serif;font-size:15.5px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.card h2 .n{width:22px;height:22px;border-radius:50%;background:rgba(74,222,128,.16);border:1px solid rgba(74,222,128,.4);
+  color:var(--green);font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.drop{border:1.5px dashed rgba(255,255,255,.18);border-radius:16px;padding:20px 14px;text-align:center;cursor:pointer;transition:.18s}
+.drop:active,.drop.over{border-color:var(--green);background:rgba(74,222,128,.07)}
+.drop .big{font-size:30px;line-height:1}
+.drop .t{font-weight:700;margin-top:8px;font-size:15px}
+.drop .s{color:var(--muted);font-size:12.5px;margin-top:5px;line-height:1.5}
+.picked{display:none;margin-top:12px;background:rgba(0,0,0,.25);border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.7}
+.picked b{color:var(--green);word-break:break-all}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.field{flex:1 1 150px;min-width:140px}
+.field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:700}
+.field input,.field select{width:100%;font-family:inherit;font-size:14px;color:var(--text);
+  background:rgba(0,0,0,.28);border:1px solid var(--card-border);border-radius:12px;padding:10px 12px}
+.field input:focus,.field select:focus{outline:none;border-color:var(--green)}
+.btn{font-family:'Cairo',sans-serif;font-weight:800;font-size:15px;border:none;border-radius:14px;padding:14px 18px;cursor:pointer;
+  background:linear-gradient(135deg,#16a34a,#4ade80);color:#04140b;width:100%;margin-top:14px;
+  box-shadow:0 8px 24px rgba(74,222,128,.28)}
+.btn:disabled{opacity:.45;box-shadow:none;cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--text);border:1px solid var(--card-border);box-shadow:none;font-size:14px;padding:12px 14px;margin-top:10px}
+.btn.small{width:auto;font-size:13px;padding:10px 14px;margin:0}
+.hint{color:var(--muted);font-size:12px;line-height:1.6;margin-top:10px}
+.warn{background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.35);color:#ffd479;border-radius:12px;padding:11px 13px;font-size:13px;line-height:1.6;margin-top:12px}
+.err{background:var(--red-dim);border:1px solid rgba(248,113,113,.45);color:#ffd9d9;border-radius:12px;padding:12px 14px;font-size:13.5px;line-height:1.7;margin-top:12px}
+.prog{display:none;margin-top:16px}
+.bar{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.bar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--green),var(--lime));transition:width .3s}
+.prog .line{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-top:8px}
+.verdict{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border-radius:16px;padding:14px;margin-bottom:6px}
+.verdict.pass{background:linear-gradient(180deg,rgba(74,222,128,.14),rgba(255,255,255,.03));border:1px solid rgba(74,222,128,.35)}
+.verdict.fail{background:linear-gradient(180deg,rgba(248,113,113,.13),rgba(255,255,255,.03));border:1px solid rgba(248,113,113,.4)}
+.verdict .badge{font-family:'Cairo',sans-serif;font-weight:800;font-size:13px;padding:7px 12px;border-radius:999px}
+.verdict.pass .badge{background:rgba(74,222,128,.16);color:var(--green);border:1px solid rgba(74,222,128,.4)}
+.verdict.fail .badge{background:var(--red-dim);color:var(--red);border:1px solid rgba(248,113,113,.45)}
+.verdict .txt{font-size:14px;line-height:1.6;flex:1;min-width:150px}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fact{background:rgba(0,0,0,.22);border-radius:12px;padding:10px 12px}
+.fact .k{color:var(--muted);font-size:11.5px}
+.fact .v{font-family:'Cairo',sans-serif;font-weight:800;font-size:15px;margin-top:3px;word-break:break-word}
+.fact .v small{font-size:.72em;font-weight:700;color:var(--muted)}
+.rules{display:flex;flex-direction:column;gap:8px;margin-top:4px}
+.rule{display:flex;gap:10px;align-items:flex-start;background:rgba(0,0,0,.2);border-radius:12px;padding:10px 12px;border-inline-start:4px solid var(--muted)}
+.rule.pass{border-inline-start-color:var(--green)}
+.rule.fail{border-inline-start-color:var(--red)}
+.rule.review{border-inline-start-color:var(--gold)}
+.rule .st{flex:none;font-family:'Cairo',sans-serif;font-weight:800;font-size:11px;padding:4px 8px;border-radius:999px;white-space:nowrap;margin-top:1px}
+.rule.pass .st{background:rgba(74,222,128,.16);color:var(--green)}
+.rule.fail .st{background:var(--red-dim);color:var(--red)}
+.rule.review .st{background:rgba(251,191,36,.13);color:var(--gold)}
+.rule .body{flex:1;min-width:0}
+.rule .name{font-weight:700;font-size:13.5px;line-height:1.5}
+.rule .det{color:var(--muted);font-size:12.5px;line-height:1.6;margin-top:3px;word-break:break-word}
+.rule .det b{color:var(--text)}
+.tabs{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.tabs button{font-family:inherit;font-size:13px;font-weight:700;color:var(--text);background:var(--card);
+  border:1px solid var(--card-border);border-radius:999px;padding:8px 14px;cursor:pointer}
+.tabs button[aria-pressed="true"]{border-color:var(--green);color:var(--green);background:rgba(74,222,128,.1)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:10px}
+th,td{text-align:start;padding:7px 6px;border-bottom:1px solid rgba(255,255,255,.07);vertical-align:top}
+th{color:var(--muted);font-weight:700;font-size:11.5px}
+td.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.foot{color:var(--muted);font-size:12px;line-height:1.7;margin-top:22px;text-align:center}
+.foot a{text-decoration:none;border-bottom:1px dotted rgba(163,230,53,.5)}
+.hidden{display:none !important}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.25);border-top-color:var(--green);
+  border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-inline-end:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="logo">🎬</div>
+      <div>
+        <h1>فحص الفيديو</h1>
+        <div class="sub">الفحص الميكانيكي على جهازك — الفيديو مبيطلعش من التليفون</div>
+      </div>
+    </div>
+  </header>
+
+  <div class="card">
+    <h2><span class="n">1</span> اختار الفيديو</h2>
+    <div class="drop" id="drop">
+      <div class="big">📥</div>
+      <div class="t">دوس هنا واختار الفيديو</div>
+      <div class="s">MP4 / MOV / MKV — الفحص كله على جهازك، مفيش رفع لأي سيرفر</div>
+      <input type="file" id="file" accept="video/*,.mp4,.mov,.mkv,.webm" class="hidden">
+    </div>
+    <div class="picked" id="picked"></div>
+
+    <div class="row">
+      <div class="field">
+        <label for="episode">الحلقة</label>
+        <input id="episode" type="text" placeholder="Ep11" value="Ep10">
+      </div>
+      <div class="field">
+        <label for="rulesver">نسخة القواعد</label>
+        <input id="rulesver" type="text" value="v4.0">
+      </div>
+    </div>
+    <div class="row">
+      <div class="field" style="flex:1 1 100%">
+        <label for="logo">صورة اللوجو (اختياري — لفحص آخر ١١ ثانية)</label>
+        <input id="logo" type="file" accept="image/*">
+      </div>
+    </div>
+    <button class="btn" id="start" disabled>ابدأ الفحص</button>
+    <div class="hint">سيب الشاشة مفتوحة والشاحن موصول. الفحص بيقرى كل فريم — ١٨ دقيقة فيديو بتاخد دقايق.</div>
+  </div>
+
+  <div class="card prog" id="prog">
+    <h2><span class="n">2</span> <span id="phase">جاري الفحص</span></h2>
+    <div class="bar"><i id="bar"></i></div>
+    <div class="line"><span id="ptext">...</span><span id="ptime"></span></div>
+    <button class="btn ghost hidden" id="cancel">إلغاء</button>
+  </div>
+
+  <div id="error" class="err hidden"></div>
+
+  <div id="results" class="hidden">
+    <div class="card">
+      <div class="verdict" id="verdict"></div>
+      <div class="facts" id="facts"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">3</span> القواعد الميكانيكية</h2>
+      <div class="rules" id="rules"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">4</span> التفاصيل</h2>
+      <div class="tabs" id="tabs">
+        <button data-tab="repeats" aria-pressed="true">الصور المكررة</button>
+        <button data-tab="frozen" aria-pressed="false">فريمات متجمدة</button>
+        <button data-tab="steps" aria-pressed="false">إضاءة ولون</button>
+        <button data-tab="audio" aria-pressed="false">الصوت</button>
+      </div>
+      <div id="tabbody"></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="n">5</span> النتيجة والتحميل</h2>
+      <button class="btn" data-dl="original">تنزيل الفيديو زي ما هو</button>
+      <div class="hint">نفس الملف بنفس الحجم والجودة — من غير أي إعادة ترميز.</div>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,.08);margin:16px 0">
+      <div class="row" style="margin-top:0">
+        <button class="btn small" id="savejson">تحميل النتيجة JSON</button>
+        <button class="btn small ghost" id="share">مشاركة النتيجة</button>
+      </div>
+      <div class="hint">ملف JSON بنفس شكل صفحة المراجعة، بيتفتح عندنا وبنضيف عليه حكم القواعد اليدوية.</div>
+      <hr style="border:none;border-top:1px solid rgba(255,255,255,.08);margin:16px 0">
+      <div class="hint" style="margin:0 0 8px">اختياري — نسخ أصغر أو مقطع:</div>
+      <div class="row" style="margin-top:0">
+        <div class="field">
+          <label for="from">من ثانية</label>
+          <input id="from" type="number" min="0" step="0.5" placeholder="0">
+        </div>
+        <div class="field">
+          <label for="to">لثانية</label>
+          <input id="to" type="number" min="0" step="0.5" placeholder="">
+        </div>
+      </div>
+      <div class="row">
+        <button class="btn small ghost" data-dl="p720">720p</button>
+        <button class="btn small ghost" data-dl="wa">واتساب (تحت ٦٠ ميجا)</button>
+        <button class="btn small ghost" data-dl="audio">صوت فقط</button>
+        <button class="btn small ghost" data-dl="slice">مقطع من–إلى</button>
+      </div>
+      <div class="hint" id="dlhint"></div>
+      <div class="bar hidden" id="dlbar" style="margin-top:10px"><i id="dlbarfill"></i></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <a href="./reviews.html">سجل مراجعة الفيديوهات</a> · <a href="./index.html">الإحصائيات</a><br>
+    كل الفحص بيتم في المتصفح على جهازك. مفيش فيديو بيترفع على أي سيرفر.
+  </div>
+</div>
+<script type="module" src="./qc-app.js"></script>
+</body>
+</html>
