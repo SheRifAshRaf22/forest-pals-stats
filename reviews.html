@@ -110,6 +110,14 @@ header{padding:26px 0 4px}
 .review.pass .verdict-line{color:#c8f7d8}
 .review.fail .verdict-line{color:#ffd9d9}
 
+.note-block{
+  margin-top:10px;font-size:13px;line-height:1.65;
+  padding:10px 12px;border-radius:12px;
+  background:rgba(251,191,36,.08);border:1px solid rgba(251,191,36,.28);
+  color:#ffe6b0;
+}
+.note-block b{color:var(--gold);font-weight:800}
+
 .fails{margin-top:12px}
 .fails h3{
   font-family:'Cairo',sans-serif;font-size:13px;font-weight:800;color:var(--red);
@@ -320,7 +328,13 @@ footer .dot{opacity:.5;margin:0 6px}
     var sub = [];
     if (r.episode && r.title) sub.push(r.episode);
     if (r.attempt > 1) sub.push('مراجعة تانية بعد التعديل');
-    if (sub.length) t.appendChild(el('span', 'r-ep', sub.join(' · ')));
+    if (sub.length){
+      var epSpan = el('span', 'r-ep');
+      var bdiEp = document.createElement('bdi');
+      bdiEp.textContent = sub.join(' · ');
+      epSpan.appendChild(bdiEp);
+      t.appendChild(epSpan);
+    }
     head.appendChild(t);
     card.appendChild(head);
 
@@ -343,7 +357,9 @@ footer .dot{opacity:.5;margin:0 6px}
     }
     var cV = el('span', 'chip');
     cV.appendChild(el('b', null, 'نسخة القواعد: '));
-    cV.appendChild(document.createTextNode(r.rules_version || '—'));
+    var bdiV = document.createElement('bdi');
+    bdiV.textContent = r.rules_version || '—';
+    cV.appendChild(bdiV);
     meta.appendChild(cV);
     card.appendChild(meta);
 
@@ -352,6 +368,13 @@ footer .dot{opacity:.5;margin:0 6px}
       ? 'مطابق للقواعد — مفيش ولا قاعدة فشلت.'
       : 'مش مطابق للقواعد — ' + fails.length + (fails.length === 1 ? ' قاعدة فشلت.' : ' قواعد فشلت.'));
     card.appendChild(el('div', 'verdict-line', verdictText));
+
+    if (r.note){
+      var nb = el('div', 'note-block');
+      nb.appendChild(el('b', null, 'ملاحظة: '));
+      nb.appendChild(document.createTextNode(r.note));
+      card.appendChild(nb);
+    }
 
     if (fails.length){
       var wrapF = el('div', 'fails');
@@ -367,10 +390,21 @@ footer .dot{opacity:.5;margin:0 6px}
         item.appendChild(tb);
 
         var body = el('div', 'fail-body');
-        var ruleLabel = [];
-        if (f.rule) ruleLabel.push(f.rule);
-        if (f.name) ruleLabel.push(f.name);
-        if (ruleLabel.length) body.appendChild(el('div', 'fail-rule', ruleLabel.join(' — ')));
+        if (f.rule || f.name){
+          var rl = el('div', 'fail-rule');
+          if (f.rule){
+            var b1 = document.createElement('bdi');
+            b1.textContent = f.rule;
+            rl.appendChild(b1);
+          }
+          if (f.rule && f.name) rl.appendChild(document.createTextNode(' — '));
+          if (f.name){
+            var b2 = document.createElement('bdi');
+            b2.textContent = f.name;
+            rl.appendChild(b2);
+          }
+          body.appendChild(rl);
+        }
         body.appendChild(el('div', 'fail-note', f.note || f.description || ''));
         if (secs !== null && secs !== '' && isFinite(Number(secs))){
           body.appendChild(el('div', 'fail-sec', 'الثانية ' + Math.round(Number(secs))));
