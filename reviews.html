@@ -454,7 +454,13 @@ footer .dot{opacity:.5;margin:0 6px}
     var line = document.createElement('div');
     line.appendChild(document.createTextNode('سجل مراجعة الفيديوهات'));
     line.appendChild(el('span', 'dot', '·'));
-    line.appendChild(document.createTextNode('القواعد المرجعية: Video_Rules_Consolidated'));
+    line.appendChild(document.createTextNode('القواعد المرجعية: '));
+    var rulesLink = document.createElement('a');
+    rulesLink.href = 'Video_Rules_Consolidated_v4.2-7Dec2026.pdf';
+    rulesLink.target = '_blank';
+    rulesLink.rel = 'noopener';
+    rulesLink.textContent = 'Video_Rules_Consolidated v4.2 (٧ ديسمبر ٢٠٢٦)';
+    line.appendChild(rulesLink);
     f.appendChild(line);
   }
 
