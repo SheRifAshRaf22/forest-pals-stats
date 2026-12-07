@@ -1,6 +1,21 @@
 {
   "updated_at": "2026-12-07",
   "rules_file": "Video_Rules_Consolidated",
-  "schema_note": "لإضافة مراجعة: ضيف عنصر جديد في أول مصفوفة reviews. الحقول: id (ثابت للفيديو)، date (YYYY-MM-DD)، channel (untold-secrets أو forest-pals)، episode (زي Ep10)، title، runtime_seconds، rules_version، verdict (pass أو fail)، verdict_text (سطر واحد)، failed_rules [{rule, name, at (الثانية بالرقم)، note}]، attempt (1 أول مراجعة، 2 لو اتراجع تاني بعد التعديل).",
-  "reviews": []
+  "schema_note": "لإضافة مراجعة: ضيف عنصر جديد في أول مصفوفة reviews. الحقول: id (ثابت للفيديو)، date (YYYY-MM-DD)، channel (untold-secrets أو forest-pals)، episode (زي Ep10)، title، runtime_seconds، rules_version، verdict (pass أو fail)، verdict_text (سطر واحد)، note (اختياري: ملاحظة مش فشل)، failed_rules [{rule, name, at (الثانية بالرقم)، note}]، attempt (1 أول مراجعة، 2 لو اتراجع تاني بعد التعديل).",
+  "reviews": [
+    {
+      "id": "us-ep10",
+      "date": "2026-12-07",
+      "channel": "untold-secrets",
+      "episode": "Ep10",
+      "title": "دينشواي ١٩٠٦: رصاصة على حمام ولّعت ثورة",
+      "runtime_seconds": 1093,
+      "rules_version": "v4.1",
+      "verdict": "pass",
+      "verdict_text": "مطابق للقواعد — عدّى كل الفحوصات، ومعاه ملاحظة واحدة على تكرار الصور.",
+      "attempt": 1,
+      "note": "الصور الحقيقية بتتكرر في الحلقة: صورة المشنقة ٦ مرات، صورة كرومر ٣ مرات، صورة جراي مرتين، وصفحة من الهانسرد مرتين. شريف قرر نسيبها زي ما هي، لأن صورة المشنقة هي الصورة الحقيقية الوحيدة للمكان. وقاعدة جديدة بدأت من حلقة Ep11 إن مفيش صورة تتكرر أكتر من مرتين.",
+      "failed_rules": []
+    }
+  ]
 }
