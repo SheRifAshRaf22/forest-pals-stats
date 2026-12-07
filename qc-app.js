@@ -635,12 +635,12 @@ function buildRules(res) {
 
     const sil = res.audio.silent;
     push('M5', 'فترات صمت', sil.length ? 'fail' : 'pass',
-      sil.length ? sil.map((s) => `<b>${fmtTime(s.start)}</b>–${fmtTime(s.end)}`).join(' · ') : 'مفيش صمت أطول من ثانية');
+      sil.length ? `<span dir="ltr">${sil.map((s) => `<b>${fmtTime(s.start)}</b>–${fmtTime(s.end)}`).join(' · ')}</span>` : 'مفيش صمت أطول من ثانية');
   }
 
   push('M6', 'فريمات متجمدة', res.frozen.length ? 'fail' : 'pass',
     res.frozen.length
-      ? res.frozen.map((x) => `<b>${fmtTime(x.start)}</b>–${fmtTime(x.end)} (${(x.end - x.start + 1 / state.fps).toFixed(2)} ث)`).join(' · ')
+      ? `<span dir="ltr">${res.frozen.map((x) => `<b>${fmtTime(x.start)}</b>–${fmtTime(x.end)}`).join(' · ')}</span>`
       : `مفيش تجميد جوه مشهد متحرك${res.staticHolds.length ? ` · ${res.staticHolds.length} مشهد ثابت (طبيعي في الحلقات)` : ''}`);
 
   push('M7', 'صور مكررة (ومفيش تكرار)', res.repeats.length ? 'fail' : 'pass',
@@ -653,11 +653,11 @@ function buildRules(res) {
     bars ? `شريط فوق <b>${bars.top}px</b> وتحت <b>${bars.bottom}px</b> (${Math.round(bars.coverage * 100)}% من الفريمات)` : 'مفيش حواف سودا ثابتة');
 
   push('M9', 'فريمات سودا', res.black.length ? 'fail' : 'pass',
-    res.black.length ? res.black.map((x) => `<b>${fmtTime(x.start)}</b>–${fmtTime(x.end)}`).join(' · ') : 'مفيش قطع أسود');
+    res.black.length ? `<span dir="ltr">${res.black.map((x) => `<b>${fmtTime(x.start)}</b>–${fmtTime(x.end)}`).join(' · ')}</span>` : 'مفيش قطع أسود');
 
   push('M10', 'تغيّر إضاءة أو لون بين المقاطع', res.steps.length ? 'fail' : 'pass',
     res.steps.length
-      ? res.steps.slice(0, 8).map((s) => `<b>${fmtTime(s.t)}</b> (Δ${s.dLuma > 0 ? '+' : ''}${s.dLuma.toFixed(0)})`).join(' · ') + (res.steps.length > 8 ? ` و${res.steps.length - 8} كمان` : '')
+      ? `<span dir="ltr">${res.steps.slice(0, 8).map((s) => `<b>${fmtTime(s.t)}</b> (Δ${s.dLuma > 0 ? '+' : ''}${s.dLuma.toFixed(0)})`).join(' · ')}</span>` + (res.steps.length > 8 ? ` و${res.steps.length - 8} كمان` : '')
       : 'الإضاءة واللون ثابتين بين المقاطع');
 
   if (res.tail.logo.supplied) {
@@ -696,7 +696,7 @@ function render(res) {
     ${reviews.length ? ` · ${reviews.length} محتاجة تأكيد` : ''} · حكم القواعد اليدوية بيتحدد بعد المراجعة</span>`;
 
   $('facts').innerHTML = [
-    ['الدقة', `${f.width}×${f.height}`],
+    ['الدقة', `<span dir="ltr">${f.width}×${f.height}</span>`],
     ['الفريمات', `${f.fps.toFixed(2)} fps`],
     ['المدة', fmtTime(f.duration)],
     ['الحجم', fmtBytes(f.size)],
@@ -807,8 +807,14 @@ function buildJson() {
 }
 
 /* ---------------------------------------------------------------- download presets */
+function userCanPick() {
+  // a save picker needs a real tap; without one the browser shows nothing
+  if (!window.showSaveFilePicker) return false;
+  try { return navigator.userActivation ? navigator.userActivation.isActive : true; } catch (e) { return true; }
+}
+
 async function saveFileToDisk(blobOrFile, name) {
-  if (window.showSaveFilePicker) {
+  if (userCanPick()) {
     try {
       const handle = await window.showSaveFilePicker({ suggestedName: name });
       const w = await handle.createWritable();
@@ -864,7 +870,7 @@ async function convertPreset(kind) {
     if (kind === 'wa') opts.trim = { start: from, end: to };
 
     let writable = null;
-    if (window.showSaveFilePicker) {
+    if (userCanPick()) {
       try {
         const handle = await window.showSaveFilePicker({ suggestedName: name });
         writable = await handle.createWritable();
