@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-12T19:50:33+00:00",
+ "updated_at": "2026-12-12T20:59:40+00:00",
  "channels": [
   {
    "id": "UCLWPbD1bMX5kMcuDIt47m8A",
@@ -8,7 +8,7 @@
    "avatar": "https://yt3.ggpht.com/apkJW3Ovr6oJTnBuqEuealoMU3-aN81nTJfgTBxMwwyLZVCIabG8Z2cz57tiGruJFl-QzzGS=s240-c-k-c0x00ffffff-no-rj",
    "subs": 12,
    "views": 58,
-   "video_count": 39,
+   "video_count": 40,
    "videos": [
     {
      "id": "ni3nO9jvVvs",
@@ -149,6 +149,16 @@
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=ITOi_X_ICCU",
      "thumbnail": "https://i.ytimg.com/vi/ITOi_X_ICCU/mqdefault.jpg"
+    },
+    {
+     "id": "upsolSuYxPc",
+     "title": "نطة بوك الكبيرة | أصدقاء الغابة | Forest Pals",
+     "published": "2026-12-07",
+     "views": 2,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=upsolSuYxPc",
+     "thumbnail": "https://i.ytimg.com/vi/upsolSuYxPc/mqdefault.jpg"
     },
     {
      "id": "YqmgIFFS8xo",
@@ -415,8 +425,8 @@
      "id": "cNsX-NZoXEw",
      "title": "ملكة حاولت تقتل الفرعون.. والمحاكمة مكتوبة عندنا",
      "published": "2026-12-12",
-     "views": 77,
-     "likes": 2,
+     "views": 276,
+     "likes": 3,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=cNsX-NZoXEw",
      "thumbnail": "https://i.ytimg.com/vi/cNsX-NZoXEw/mqdefault.jpg"
@@ -455,7 +465,7 @@
      "id": "dHb6A2PbJc0",
      "title": "بناة الهرم ماكانوش في معسكر.. كان عندهم مدينة كاملة",
      "published": "2026-12-10",
-     "views": 59,
+     "views": 60,
      "likes": 0,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=dHb6A2PbJc0",
@@ -465,9 +475,9 @@
      "id": "cFPL9ZqLRAw",
      "title": "الحلقة ١١ | نفرتيتي.. يمكن تكون حكمت مصر لوحدها",
      "published": "2026-12-10",
-     "views": 22,
-     "likes": 0,
-     "comments": 0,
+     "views": 23,
+     "likes": 1,
+     "comments": 1,
      "url": "https://www.youtube.com/watch?v=cFPL9ZqLRAw",
      "thumbnail": "https://i.ytimg.com/vi/cFPL9ZqLRAw/mqdefault.jpg"
     },
@@ -505,7 +515,7 @@
      "id": "udkbOQIkLIk",
      "title": "الحلقة العاشرة | دينشواي ١٩٠٦: أربعة فلاحين اتشنقوا.. بسبب حمامة؟",
      "published": "2026-12-08",
-     "views": 8,
+     "views": 9,
      "likes": 0,
      "comments": 1,
      "url": "https://www.youtube.com/watch?v=udkbOQIkLIk",
