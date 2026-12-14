@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-14T15:54:56+00:00",
+ "updated_at": "2026-12-14T17:37:54+00:00",
  "channels": [
   {
    "id": "UCLWPbD1bMX5kMcuDIt47m8A",
@@ -8,8 +8,18 @@
    "avatar": "https://yt3.ggpht.com/apkJW3Ovr6oJTnBuqEuealoMU3-aN81nTJfgTBxMwwyLZVCIabG8Z2cz57tiGruJFl-QzzGS=s240-c-k-c0x00ffffff-no-rj",
    "subs": 13,
    "views": 64,
-   "video_count": 44,
+   "video_count": 45,
    "videos": [
+    {
+     "id": "hu1KTPMnVZs",
+     "title": "الحديد وسر الطاقة | الحلقة 11 | أصدقاء الغابة | Forest Pals",
+     "published": "2026-12-14",
+     "views": 0,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=hu1KTPMnVZs",
+     "thumbnail": "https://i.ytimg.com/vi/hu1KTPMnVZs/mqdefault.jpg"
+    },
     {
      "id": "3IF4bQluyBA",
      "title": "طفلي جسمه ساخن: هل هذه حرارة عالية؟ | أصدقاء الغابة #Shorts",
@@ -485,7 +495,7 @@
      "id": "cNsX-NZoXEw",
      "title": "ملكة حاولت تقتل الفرعون.. والمحاكمة مكتوبة عندنا",
      "published": "2026-12-12",
-     "views": 1086,
+     "views": 1094,
      "likes": 6,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=cNsX-NZoXEw",
@@ -685,7 +695,7 @@
      "id": "W_wK1HmfnyI",
      "title": "الحلقة الخامسة | حتشبسوت: ليه اتمسح اسمها من التاريخ؟",
      "published": "2026-12-02",
-     "views": 62,
+     "views": 63,
      "likes": 0,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=W_wK1HmfnyI",
@@ -695,7 +705,7 @@
      "id": "o82ygrf43lI",
      "title": "الحلقة الرابعة | الحاكم بأمر الله: الخليفة اللي اختفى في الليل",
      "published": "2026-12-01",
-     "views": 156,
+     "views": 160,
      "likes": 1,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=o82ygrf43lI",
