@@ -10,13 +10,20 @@ import {
 const $ = (id) => document.getElementById(id);
 const GW = 128, GH = 72;         // luma grid
 const SW = 32, SH = 18;          // signature grid
-const TW = 64, TH = 36;          // still signature grid
-const FROZEN_DIFF = 0.25;        // mean abs luma delta that counts as "identical"
-const STILL_DIFF = 1.0;
+const TW = 128, TH = 72;         // still signature grid (same resolution as the luma grid)
+const FROZEN_DIFF = 0.25;        // mean abs luma delta that counts as "identical" between frames
+const FREEZE_CUM = 0.8;          // a run whose first and last frame differ by more than this moved (drift, not freeze)
+const BLACK_MEAN = 12;           // a black frame: mean luma under this ...
+const BLACK_MAX = 30;            // ... and not one grid cell brighter than this
+const CUT_DIFF = 6;              // a mean luma jump this big between frames is a cut
+const FREEZE_MIN = 1.0;           // a hold shorter than a second inside a moving shot is a beat, not a defect
+const FREEZE_SAME = 0.90;        // the hold must show the same scene as half a second earlier              // a mean luma jump this big between frames is a cut
+const DUP_NCC = 0.985;           // same picture: tone correlation ...
+const DUP_HAM = 10;              // ... plus a gradient hash within this many bits
 
 const state = {
-  file: null, logo: null, result: null, running: false, cancelled: false,
-  videoTrack: null, input: null, fps: 25, duration: 0, activeTab: 'repeats',
+  files: [], file: null, logo: null, result: null, running: false, cancelled: false,
+  parts: null, input: null, fps: 25, duration: 0, activeTab: 'repeats',
 };
 
 /* ---------------------------------------------------------------- helpers */
@@ -69,9 +76,11 @@ function makeReader() {
         acc32[a] += l; cnt32[a]++;
       }
       for (let i = 0; i < SW * SH; i++) sig32[i] = acc32[i] / cnt32[i];
+      let mx = 0;
+      for (let i = 0; i < SW * SH; i++) if (sig32[i] > mx) mx = sig32[i];
       const n = idx.length;
       const mean = sum / n;
-      return { luma: mean, r: sr / n, g: sg / n, b: sb / n, std: Math.sqrt(Math.max(0, sumSq / n - mean * mean)) };
+      return { luma: mean, mx, r: sr / n, g: sg / n, b: sb / n, std: Math.sqrt(Math.max(0, sumSq / n - mean * mean)) };
     },
     readStill() {
       const d = stillCtx.getImageData(0, 0, TW, TH).data;
@@ -122,19 +131,18 @@ function ncc(a, b) {
 }
 
 /* ---------------------------------------------------------------- analysis */
-async function analyze(file, logoBitmap, onProgress) {
-  const t0 = performance.now();
+/* One file = one part. A film split into parts (e.g. the master cut into pieces that
+   fit a transfer limit) is scanned part by part and stitched on a single timeline, so
+   the detectors still see one film. Each part is read in slices from disk by
+   BlobSource: the file is never held in memory. */
+async function scanPart(file, offset, index, count, logoBitmap, onProgress, barAcc) {
   const input = new Input({ formats: ALL_FORMATS, source: new BlobSource(file) });
-  state.input = input;
   if (!await input.canRead()) throw Object.assign(new Error('FORMAT'), { code: 'FORMAT' });
 
   const mime = await input.getMimeType().catch(() => '');
   const duration = await input.computeDuration();
   const vTrack = await input.getPrimaryVideoTrack();
   if (!vTrack) throw Object.assign(new Error('NOVIDEO'), { code: 'NOVIDEO' });
-  state.videoTrack = vTrack;
-  state.duration = duration;
-
   const canDecode = await vTrack.canDecode().catch(() => true);
   if (!canDecode) throw Object.assign(new Error('CODEC'), { code: 'CODEC' });
 
@@ -144,7 +152,6 @@ async function analyze(file, logoBitmap, onProgress) {
   const codec = (await vTrack.getCodecParameterString().catch(() => '')) || '';
   const stats = await vTrack.computePacketStats(400).catch(() => null);
   const fps = stats && stats.averagePacketRate ? stats.averagePacketRate : 25;
-  state.fps = fps;
   const vBitrate = stats && stats.averageBitrate ? stats.averageBitrate : null;
 
   const aTrack = await input.getPrimaryAudioTrack().catch(() => null);
@@ -161,13 +168,12 @@ async function analyze(file, logoBitmap, onProgress) {
   /* ---- video pass ---- */
   const reader = makeReader();
   const sink = new VideoSampleSink(vTrack);
-  const est = Math.max(1, Math.round(duration * fps));
   const frames = [];
-  let prev = null, prevHash = null;
-  let stillRun = null;
-  const stills = [];
-  let n = 0;
+  const holds = [];                 // runs of near-identical frames, with first/last signatures
+  let prev = null, hold = null, n = 0;
+  const ring = [];                 // last ~0.6 s of signatures, to see what the picture was before a hold
   const lastReport = { t: 0 };
+  const tPart = performance.now();
 
   for await (const sample of sink.samples()) {
     if (state.cancelled) { sample.close(); throw Object.assign(new Error('CANCEL'), { code: 'CANCEL' }); }
@@ -177,37 +183,135 @@ async function analyze(file, logoBitmap, onProgress) {
       const sig = Float32Array.from(reader.sig32);
       const hash = dhash(reader.sig32);
       const diff = prev ? meanAbsDiff(sig, prev) : 0;
+      const t = offset + sample.timestamp;
       frames.push({
-        t: sample.timestamp, luma: m.luma, r: m.r, g: m.g, b: m.b,
-        std: m.std, diff, hash,
+        t, luma: m.luma, mx: m.mx, r: m.r, g: m.g, b: m.b,
+        std: m.std, diff, hash, first: prev === null,
       });
-      // still runs (used for freeze/still evidence and per-segment audio)
-      if (diff < 0.2) {
-        if (!stillRun) { reader.drawStill(sample); stillRun = { start: sample.timestamp, sig: reader.readStill(), std: m.std }; }
-        stillRun.end = sample.timestamp;
-      } else if (stillRun) {
-        if (stillRun.end - stillRun.start >= 0.8 && stillRun.std > 3) stills.push(stillRun);
-        stillRun = null;
-      }
+      ring.push({ t, sig });
+      if (ring.length > 18) ring.shift();
+      if (diff < FROZEN_DIFF) {
+        if (!hold) {
+          // the still itself, at 128x72, for the duplicate check
+          reader.drawStill(sample);
+          let pre = null;
+          for (const e of ring) { if (e.t <= t - 0.5) pre = e.sig; }
+          hold = { start: t, sig: reader.readStill(), sig32: sig, pre, std: m.std, n: 0 };
+        }
+        hold.end = t; hold.endSig32 = sig; hold.n++;
+        if (hold.n % 5 === 0) { reader.drawStill(sample); hold.endStill = reader.readStill(); }
+      } else if (hold) { holds.push(hold); hold = null; }
       prev = sig;
-      prevHash = hash;
       n++;
     } finally { sample.close(); }
     if (n % 20 === 0) {
       const now = performance.now();
       if (now - lastReport.t > 120) {
         lastReport.t = now;
-        onProgress({ phase: 'video', done: n, total: est, t: sample.timestamp });
-        await new Promise((r) => setTimeout(r, 0)); // let the UI breathe
+        onProgress({ phase: 'video', part: index + 1, parts: count, done: n, total: Math.max(1, Math.round(duration * fps)), t: sample.timestamp });
+        await new Promise((r) => setTimeout(r, 0));
       }
     }
   }
-  if (stillRun && stillRun.end - stillRun.start >= 0.8 && stillRun.std > 3) stills.push(stillRun);
+  if (hold) holds.push(hold);
+  const videoPassMs = performance.now() - tPart;
 
-  const videoPassMs = performance.now() - t0;
+  /* ---- bars (accumulated across parts) ---- */
+  const bars = await detectBars(sink, duration).catch(() => null);
+  if (bars && barAcc) {
+    barAcc.top += bars.sumTop; barAcc.bottom += bars.sumBottom;
+    barAcc.left += bars.sumLeft; barAcc.right += bars.sumRight;
+    barAcc.frames += bars.frames; barAcc.votes += bars.votes;
+  }
+
+  /* ---- last 11 s: logo + progress bar (last part only) ---- */
+  const tail = index === count - 1 ? await inspectTail(sink, duration, logoBitmap, offset) : null;
+
+  /* ---- audio pass ---- */
+  onProgress({ phase: 'audio', part: index + 1, parts: count, done: 1, total: 1 });
+  let audio = null;
+  if (aTrack) audio = await analyzeAudio(aTrack, duration, offset);
+
+  return {
+    frames, holds, duration, offset, tail, audio,
+    facts: { width, height, rotation, codec, fps, vBitrate, mime, audio: audioInfo, frames: frames.length, partSeconds: +(videoPassMs / 1000).toFixed(1) },
+    track: vTrack, input,
+  };
+}
+
+async function analyze(files, logoBitmap, onProgress) {
+  const t0 = performance.now();
+  const list = (Array.isArray(files) ? files : [files]).filter(Boolean);
+  const barAcc = { top: 0, bottom: 0, left: 0, right: 0, frames: 0, votes: 0 };
+  const parts = [];
+  let offset = 0;
+  for (let i = 0; i < list.length; i++) {
+    const p = await scanPart(list[i], offset, i, list.length, logoBitmap, onProgress, barAcc);
+    parts.push(p);
+    offset += p.duration;
+  }
   onProgress({ phase: 'post', done: 1, total: 3 });
 
-  /* ---- runs: frozen, black ---- */
+  const frames = [].concat(...parts.map((p) => p.frames));
+  const holds = [].concat(...parts.map((p) => p.holds));
+  const first = parts[0].facts;
+  const duration = offset;
+  const fps = first.fps;
+  const size = list.reduce((a, f) => a + f.size, 0);
+  state.duration = duration;
+  state.fps = fps;
+  state.parts = parts;
+
+  /* ---- shots: a cut is a big hash change, a big luma jump, or a part boundary ---- */
+  const shot = new Int32Array(frames.length);
+  const isCut = new Uint8Array(frames.length);
+  const cutSeconds = new Set();
+  let sid = 0;
+  for (let i = 1; i < frames.length; i++) {
+    // a cut needs a real change in the picture: a hash flip on a nearly identical frame
+    // (re-encode noise on a flat image) is not a cut
+    if (frames[i].first || frames[i].diff > 10 || (hamming(frames[i - 1].hash, frames[i].hash) > 22 && frames[i].diff > 1.5)) {
+      sid++;
+      isCut[i] = 1;
+      cutSeconds.add(Math.floor(frames[i].t));
+    }
+    shot[i] = sid;
+  }
+
+  /* ---- frozen vs held still ----
+     A held still (a card, a photo under a slow drift) is normal in these episodes.
+     A freeze is the picture stopping inside a shot that is otherwise moving: the run
+     must be pixel-identical end to end AND have motion in the same shot on both sides. */
+  const frozen = [], staticHolds = [];
+  for (const r of holds) {
+    const dur = r.end - r.start;
+    if (dur < FREEZE_MIN) continue;
+    // compare the still at 128x72, not the coarse grid: a drift of a few pixels per second
+    // is invisible on a 32x18 grid and would read as a freeze
+    const cum = r.endStill ? meanAbsDiff(r.sig, r.endStill) : (r.endSig32 ? meanAbsDiff(r.sig32, r.endSig32) : 0);
+    if (cum >= FREEZE_CUM) { staticHolds.push(r); continue; }   // the picture moved: a drift, not a freeze
+    const i0 = frames.findIndex((f) => f.t >= r.start - 1e-6);
+    const i1 = frames.findIndex((f) => f.t > r.end + 1e-6);
+    if (i0 < 0) { staticHolds.push(r); continue; }
+    // A card or a photo arrives on a cut; a freeze is the picture stopping while the
+    // shot carries on, so neither edge of the run is a cut.
+    const sameScene = r.pre ? ncc(r.sig32, r.pre) : 1;
+    const cutIn = frames[i0].diff > CUT_DIFF;
+    const cutOut = i1 < 0 ? true : frames[i1].diff > CUT_DIFF;
+    // "the shot was moving on both sides": a slow drift adds up over half a second even
+    // when each single frame barely changes, so sum the frame-to-frame change
+    const before = !cutIn && frames.slice(Math.max(0, i0 - 40), i0).reduce((a, f) => a + f.diff, 0) > 3;
+    const after = !cutOut && i1 >= 0 && frames.slice(i1, i1 + 40).reduce((a, f) => a + f.diff, 0) > 3;
+    const continues = sameScene >= FREEZE_SAME;
+    const darkRun = frames.filter((f) => f.t >= r.start - 1e-6 && f.t <= r.end + 1e-6).every((f) => f.luma < BLACK_MEAN && f.mx < BLACK_MAX);
+    if (darkRun) continue;
+    if (dur <= 8 && before && after && continues) frozen.push(r); else staticHolds.push(r);
+  }
+  const stills = holds.filter((h) => (h.end - h.start) >= 1.0 && h.std > 6);
+
+  /* ---- black frames: nothing visible anywhere in the frame ----
+     A dark card (a logo, a caption on near-black) has a low mean but still carries
+     bright pixels; only a frame with no bright cell at all counts as black. */
   const runsOf = (pred, minLen) => {
     const out = []; let cur = null;
     for (const f of frames) {
@@ -217,42 +321,10 @@ async function analyze(file, logoBitmap, onProgress) {
     if (cur && cur.end - cur.start >= minLen) out.push(cur);
     return out;
   };
-  const stillRuns = runsOf((f) => f.diff < FROZEN_DIFF, 0.8);
-  // A hold on a still image is normal in these episodes; a freeze inside a moving
-  // scene is the defect. Short holds with motion on both sides are freezes.
-  const frozen = [], staticHolds = [];
-  for (const r of stillRuns) {
-    const dur = r.end - r.start;
-    const i0 = frames.findIndex((f) => f.t >= r.start);
-    const before = i0 > 0 && frames.slice(Math.max(0, i0 - 50), i0).some((f) => f.diff > 2);
-    const i1 = frames.findIndex((f) => f.t > r.end);
-    const after = i1 >= 0 && frames.slice(i1, i1 + 50).some((f) => f.diff > 2);
-    const dark = frames.filter((f) => f.t >= r.start && f.t <= r.end).every((f) => f.luma < 22);
-    if (dark) continue;
-    if (dur < 8 && before && after) frozen.push(r); else staticHolds.push(r);
-  }
-  const black = runsOf((f) => f.luma < 20, 0.4);
+  const black = runsOf((f) => f.luma < BLACK_MEAN && f.mx < BLACK_MAX, 0.4);
 
   /* ---- letterbox / pillarbox ---- */
-  const barVotes = { top: [], bottom: [], left: [], right: [] };
-  for (let i = 0; i < frames.length; i += Math.max(1, Math.round(fps))) {
-    const f = frames[i];
-    barVotes.top.push(f.luma < 22 ? 1 : 0); // placeholder, refined below
-  }
-  // proper bar detection on a handful of decoded frames
-  const bars = await detectBars(sink, duration);
-
-  /* ---- shots ---- */
-  const shot = new Int32Array(frames.length);
-  const cutSeconds = new Set();
-  let sid = 0;
-  for (let i = 1; i < frames.length; i++) {
-    if (hamming(frames[i - 1].hash, frames[i].hash) > 22 || frames[i].diff > 10) {
-      sid++;
-      cutSeconds.add(Math.floor(frames[i].t));
-    }
-    shot[i] = sid;
-  }
+  const bars = finalizeBars(barAcc);
 
   /* ---- level / colour steps (per second) ---- */
   const steps = [];
@@ -275,28 +347,33 @@ async function analyze(file, logoBitmap, onProgress) {
     if (Math.abs(dl) > 15 || dc > 22) steps.push({ t: s, dLuma: dl, dColor: dc });
   }
 
-  /* ---- repeats: hash clustering over every frame ---- */
+  /* ---- repeats: one picture used again in another shot ---- */
   const repeats = findRepeats(frames, fps, shot, stills);
 
-  /* ---- last-11s logo + progress bar ---- */
-  const tail = await inspectTail(sink, duration, logoBitmap);
-
-  /* ---- audio pass ---- */
-  onProgress({ phase: 'audio', done: 2, total: 3 });
-  let audio = null;
-  if (aTrack) audio = await analyzeAudio(aTrack, duration, fps);
+  const tail = parts[parts.length - 1].tail;
+  const audio = mergeAudio(parts.map((p) => p.audio).filter(Boolean), duration, fps);
 
   onProgress({ phase: 'post', done: 3, total: 3 });
-
   const elapsed = (performance.now() - t0) / 1000;
   return {
     facts: {
-      width, height, rotation, codec, fps, vBitrate, mime, duration,
-      size: file.size, audio: audioInfo, frames: frames.length,
-      videoPassSeconds: +(videoPassMs / 1000).toFixed(1), totalSeconds: +elapsed.toFixed(1),
+      width: first.width, height: first.height, rotation: first.rotation, codec: first.codec,
+      fps, vBitrate: first.vBitrate, mime: first.mime, duration, size,
+      audio: first.audio, frames: frames.length, parts: parts.length,
+      partBytes: list.map((f) => f.size),
+      videoPassSeconds: +parts.reduce((a, p) => a + p.facts.partSeconds, 0).toFixed(1),
+      totalSeconds: +elapsed.toFixed(1),
     },
     frozen, staticHolds, black, bars, steps, repeats, tail, audio, stills: stills.length,
   };
+}
+
+function finalizeBars(acc) {
+  if (!acc.frames) return null;
+  const avg = (v) => Math.round((v / acc.frames) * (1080 / 180) * 10) / 10;
+  const out = { top: avg(acc.top), bottom: avg(acc.bottom), left: avg(acc.left), right: avg(acc.right), coverage: acc.votes / acc.frames };
+  const hasBars = (out.top + out.bottom > 8 || out.left + out.right > 8) && out.coverage > 0.5;
+  return hasBars ? out : { ...out, none: true };
 }
 
 async function detectBars(sink, duration) {
@@ -304,7 +381,7 @@ async function detectBars(sink, duration) {
   const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: true });
   const times = [];
   for (let t = 1; t < duration - 1; t += Math.max(5, duration / 24)) times.push(t);
-  const res = { top: 0, bottom: 0, left: 0, right: 0, frames: 0, votes: 0 };
+  const res = { sumTop: 0, sumBottom: 0, sumLeft: 0, sumRight: 0, frames: 0, votes: 0 };
   for await (const s of sink.samplesAtTimestamps(times)) {
     if (!s) continue;
     try {
@@ -324,71 +401,103 @@ async function detectBars(sink, duration) {
       let bottom = 0; while (bottom < 60 && rowDark(179 - bottom)) bottom++;
       let left = 0; while (left < 100 && colDark(left)) left++;
       let right = 0; while (right < 100 && colDark(319 - right)) right++;
-      res.top += top; res.bottom += bottom; res.left += left; res.right += right; res.frames++;
+      res.sumTop += top; res.sumBottom += bottom; res.sumLeft += left; res.sumRight += right; res.frames++;
       if (top + bottom > 6 || left + right > 6) res.votes++;
     } finally { s.close(); }
   }
-  if (!res.frames) return null;
-  const avg = (v) => Math.round((v / res.frames) * (1080 / 180) * 10) / 10;
-  const out = {
-    top: avg(res.top), bottom: avg(res.bottom), left: avg(res.left), right: avg(res.right),
-    coverage: res.votes / res.frames,
-  };
-  const hasBars = (out.top + out.bottom > 8 || out.left + out.right > 8) && out.coverage > 0.5;
-  return hasBars ? out : { ...out, none: true };
+  return res;
 }
 
+/* ---------------------------------------------------------------- repeats */
+function downsample(sig, W, H, ow, oh) {
+  const out = new Float32Array(ow * oh);
+  const bw = W / ow, bh = H / oh;
+  for (let y = 0; y < oh; y++) {
+    const y0 = Math.floor(y * bh), y1 = Math.min(H, Math.max(y0 + 1, Math.ceil((y + 1) * bh)));
+    for (let x = 0; x < ow; x++) {
+      const x0 = Math.floor(x * bw), x1 = Math.min(W, Math.max(x0 + 1, Math.ceil((x + 1) * bw)));
+      let s = 0, c = 0;
+      for (let yy = y0; yy < y1; yy++) for (let xx = x0; xx < x1; xx++) { s += sig[yy * W + xx]; c++; }
+      out[y * ow + x] = c ? s / c : 0;
+    }
+  }
+  return out;
+}
+function cropSig(sig, W, H, frac) {
+  const cw = Math.round(W * frac), ch = Math.round(H * frac);
+  const x0 = Math.round((W - cw) / 2), y0 = Math.round((H - ch) / 2);
+  const out = new Float32Array(cw * ch);
+  for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) out[y * cw + x] = sig[(y0 + y) * W + x0 + x];
+  return { sig: out, w: cw, h: ch };
+}
+function dhashGrid(sig, W, H) {
+  // 9x8 gradient grid -> 64 bits, on whatever grid it is given
+  let h1 = 0, h2 = 0, bit = 0;
+  for (let j = 0; j < 8; j++) {
+    const y = Math.round(j * (H - 1) / 7);
+    for (let i = 0; i < 8; i++) {
+      const x0 = Math.round(i * (W - 1) / 8), x1 = Math.round((i + 1) * (W - 1) / 8);
+      const v = sig[y * W + x0] > sig[y * W + x1] ? 1 : 0;
+      if (bit < 32) h1 = (h1 << 1) | v; else h2 = (h2 << 1) | v;
+      bit++;
+    }
+  }
+  return [h1 | 0, h2 | 0];
+}
+function stillFeature(sig) {
+  // 32x18 tone grid + a 64-bit gradient hash, full frame and centre crop
+  const full = downsample(sig, TW, TH, 32, 18);
+  const c = cropSig(sig, TW, TH, 0.7);
+  const cropped = downsample(c.sig, c.w, c.h, 32, 18);
+  return {
+    full, cropped,
+    dhFull: dhashGrid(sig, TW, TH),
+    dhCrop: dhashGrid(c.sig, c.w, c.h),
+  };
+}
 function findRepeats(frames, fps, shot, stills) {
   const groups = [];
-  const usable = [];
-  for (let i = 0; i < frames.length; i++) {
-    if (frames[i].std < 6) continue;      // flat cards and black carry no identity
-    usable.push(i);
-  }
-  const parent = new Int32Array(frames.length).fill(-1);
-  const find = (i) => { while (parent[i] >= 0) { if (parent[parent[i]] >= 0) parent[i] = parent[parent[i]]; i = parent[i]; } return i; };
-  const union = (a, b) => { a = find(a); b = find(b); if (a !== b) parent[b] = a; };
+  if (!stills || stills.length < 2) return [];
+  const reps = stills
+    .map((st) => {
+      const i = frames.findIndex((f) => f.t >= st.start - 1e-6);
+      return { st, shot: i >= 0 ? shot[i] : -1, feat: st.sig ? stillFeature(st.sig) : null };
+    })
+    .filter((r) => r.feat && (r.st.end - r.st.start) >= 1.0 && r.st.std > 6);
 
-  // stills seen again under a tighter crop: compare the still itself, not the frame hash
-  if (stills && stills.length > 1) {
-    const reps = stills.map((st) => {
-      const i = frames.findIndex((f) => f.t >= st.start);
-      return { st, shot: i >= 0 ? shot[i] : -1, sig: st.sig, f16: thumb16(st.sig), c16: thumb16(st.sig, 0.68) };
-    }).filter((r) => r.sig && r.sig.length && (r.st.end - r.st.start) >= 1.0 && r.st.std > 6);
-    const par = new Int32Array(reps.length).fill(-1);
-    const fnd = (i) => { while (par[i] >= 0) i = par[i]; return i; };
-    for (let a = 0; a < reps.length; a++) {
-      for (let b = a + 1; b < reps.length; b++) {
-        if (reps[a].shot === reps[b].shot) continue;
-        if (Math.abs(reps[a].st.start - reps[b].st.start) < 3) continue;
-        const score = Math.max(
-          ncc(reps[a].f16, reps[b].f16),
-          ncc(reps[a].c16, reps[b].f16),
-          ncc(reps[a].f16, reps[b].c16),
-          ncc(reps[a].c16, reps[b].c16),
-        );
-        if (score >= 0.955) {
-          const ra = fnd(a), rb = fnd(b);
-          if (ra !== rb) par[rb] = ra;
-        }
+  const par = new Int32Array(reps.length).fill(-1);
+  const fnd = (i) => { while (par[i] >= 0) i = par[i]; return i; };
+  for (let a = 0; a < reps.length; a++) {
+    for (let b = a + 1; b < reps.length; b++) {
+      if (reps[a].shot === reps[b].shot) continue;
+      if (Math.abs(reps[a].st.start - reps[b].st.start) < 3) continue;
+      const A = reps[a].feat, B = reps[b].feat;
+      const pairs = [
+        [A.full, A.dhFull, B.full, B.dhFull],
+        [A.cropped, A.dhCrop, B.full, B.dhFull],
+        [A.full, A.dhFull, B.cropped, B.dhCrop],
+        [A.cropped, A.dhCrop, B.cropped, B.dhCrop],
+      ];
+      let dup = false;
+      for (const [sa, ha, sb, hb] of pairs) {
+        if (ncc(sa, sb) >= DUP_NCC && hamming(ha, hb) <= DUP_HAM) { dup = true; break; }
       }
-    }
-    const sg = new Map();
-    for (let i = 0; i < reps.length; i++) {
-      const r = fnd(i);
-      const arr = sg.get(r) || [];
-      arr.push(reps[i]);
-      sg.set(r, arr);
-    }
-    for (const arr of sg.values()) {
-      if (arr.length < 2) continue;
-      const w = arr.map((x) => ({ start: +x.st.start.toFixed(2), end: +(x.st.end + 1 / fps).toFixed(2) }))
-        .sort((p, q) => p.start - q.start);
-      groups.push({ windows: w, kind: 'still' });
+      if (dup) { const ra = fnd(a), rb = fnd(b); if (ra !== rb) par[rb] = ra; }
     }
   }
-
-  // keep the strongest group per overlapping set of windows
+  const sg = new Map();
+  for (let i = 0; i < reps.length; i++) {
+    const r = fnd(i);
+    const arr = sg.get(r) || [];
+    arr.push(reps[i]);
+    sg.set(r, arr);
+  }
+  for (const arr of sg.values()) {
+    if (arr.length < 2) continue;
+    const w = arr.map((x) => ({ start: +x.st.start.toFixed(2), end: +(x.st.end + 1 / fps).toFixed(2) }))
+      .sort((p, q) => p.start - q.start);
+    groups.push({ windows: w, kind: 'still' });
+  }
   groups.sort((a, b) => b.windows.length - a.windows.length);
   const out = [];
   for (const g of groups) {
@@ -396,6 +505,47 @@ function findRepeats(frames, fps, shot, stills) {
     if (!overlaps) out.push({ windows: g.windows, count: g.windows.length, kind: g.kind, thumb: null });
   }
   return out.slice(0, 20);
+}
+
+function mergeAudio(list, duration, fps) {
+  if (!list.length) return null;
+  const BUCKET = 0.1;
+  const nb = Math.ceil(duration / BUCKET) + 2;
+  const sums = new Float64Array(nb), counts = new Float64Array(nb), peaks = new Float32Array(nb);
+  let peak = 0, clipSamples = 0, flatRuns = 0, longestFlat = 0, above1 = 0, sampleRate = 0, channels = 0;
+  for (const a of list) {
+    const base = Math.round(a.offset / BUCKET);
+    for (let i = 0; i < a.sums.length; i++) {
+      const j = base + i;
+      if (j >= 0 && j < nb) { sums[j] += a.sums[i]; counts[j] += a.counts[i]; if (a.peaks[i] > peaks[j]) peaks[j] = a.peaks[i]; }
+    }
+    if (a.peak > peak) peak = a.peak;
+    clipSamples += a.clipSamples; flatRuns += a.flatRuns; above1 += a.above1;
+    if (a.longestFlat > longestFlat) longestFlat = a.longestFlat;
+    sampleRate = sampleRate || a.sampleRate; channels = Math.max(channels, a.channels);
+  }
+  const rms = new Float32Array(nb);
+  for (let i = 0; i < nb; i++) rms[i] = counts[i] ? Math.sqrt(sums[i] / counts[i]) : 0;
+  const silent = [];
+  let run = null;
+  for (let i = 0; i < nb; i++) {
+    if (counts[i] && rms[i] < 0.003) { if (!run) run = { start: i * BUCKET, end: i * BUCKET }; else run.end = i * BUCKET; }
+    else if (run) { if (run.end - run.start >= 1) silent.push(run); run = null; }
+  }
+  if (run && run.end - run.start >= 1) silent.push(run);
+  const perMin = [];
+  for (let m = 0; m * 60 < duration; m++) {
+    const a0 = Math.floor(m * 60 / BUCKET), b0 = Math.min(nb, Math.floor((m + 1) * 60 / BUCKET));
+    let acc = 0, c = 0, pk = 0;
+    for (let i = a0; i < b0; i++) { acc += sums[i]; c += counts[i]; if (peaks[i] > pk) pk = peaks[i]; }
+    perMin.push({ minute: m, rmsDb: c ? 20 * Math.log10(Math.sqrt(acc / c) + 1e-9) : -Infinity, peak: pk });
+  }
+  return {
+    sampleRate, channels, peak: +peak.toFixed(3), clipSamples, flatRuns, longestFlat, above1,
+    peakDb: +(20 * Math.log10(Math.max(1e-9, peak))).toFixed(2),
+    silent, perMin,
+    meanRmsDb: 20 * Math.log10(Math.sqrt(sums.reduce((a, b) => a + b, 0) / Math.max(1, counts.reduce((a, b) => a + b, 0))) + 1e-9),
+  };
 }
 
 function windowsFromTimes(times, fps, shot, frames) {
@@ -424,20 +574,12 @@ function windowsFromTimes(times, fps, shot, frames) {
 }
 
 function thumb16(sig, crop = 1) {
-  const out = new Float32Array(256);
-  const cx = TW / 2, cy = TH / 2, halfW = (TW * crop) / 2, halfH = (TH * crop) / 2;
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      const sx = Math.min(TW - 1, Math.max(0, Math.round(cx - halfW + (x + 0.5) * (2 * halfW) / 16)));
-      const sy = Math.min(TH - 1, Math.max(0, Math.round(cy - halfH + (y + 0.5) * (2 * halfH) / 16)));
-      out[y * 16 + x] = sig[sy * TW + sx];
-    }
-  }
-  return out;
+  const c = crop < 1 ? cropSig(sig, TW, TH, crop) : { sig, w: TW, h: TH };
+  return downsample(c.sig, c.w, c.h, 16, 16);
 }
 
-async function inspectTail(sink, duration, logoBitmap) {
-  const out = { logo: null, progressBar: null, windowStart: Math.max(0, duration - 11) };
+async function inspectTail(sink, duration, logoBitmap, offset = 0) {
+  const out = { logo: null, progressBar: null, windowStart: offset + Math.max(0, duration - 11) };
   const times = [];
   const step = 0.2;
   for (let t = out.windowStart; t < duration; t += step) times.push(t);
@@ -550,59 +692,40 @@ function matchLogo(frameRGBA, W, H, logo) {
   return best;
 }
 
-async function analyzeAudio(track, duration, fps) {
+async function analyzeAudio(track, duration, offset) {
   const sink = new AudioSampleSink(track);
   const BUCKET = 0.1;
   const nb = Math.ceil(duration / BUCKET) + 2;
   const sums = new Float64Array(nb), peaks = new Float32Array(nb), counts = new Float64Array(nb);
-  let clip = 0, peak = 0, samples = 0, sr = 0, ch = 0;
+  let peak = 0, sr = 0, ch = 0, above1 = 0, flatRuns = 0, longestFlat = 0;
   for await (const s of sink.samples()) {
     try {
       sr = s.sampleRate; ch = s.numberOfChannels;
       const n = s.numberOfFrames;
-      const buf = new Float32Array(n);
-      s.copyTo(buf, { planeIndex: 0, format: 'f32-planar' });
       const b = Math.floor(s.timestamp / BUCKET);
       let sq = 0, pk = 0;
-      for (let i = 0; i < n; i++) {
-        const v = Math.abs(buf[i]);
-        if (v > 0.999) clip++;
-        if (v > pk) pk = v;
-        sq += buf[i] * buf[i];
+      for (let plane = 0; plane < ch; plane++) {
+        const buf = new Float32Array(n);
+        s.copyTo(buf, { planeIndex: plane, format: 'f32-planar' });
+        let runLen = 0;
+        for (let i = 0; i < n; i++) {
+          const v = Math.abs(buf[i]);
+          if (v > pk) pk = v;
+          sq += buf[i] * buf[i];
+          if (v > 1.0) above1++;
+          if (v >= 0.995) { runLen++; if (runLen > longestFlat) longestFlat = runLen; }
+          else { if (runLen >= 3) flatRuns++; runLen = 0; }
+        }
+        if (runLen >= 3) flatRuns++;
       }
       if (b >= 0 && b < nb) {
         sums[b] += sq; counts[b] += n;
         if (pk > peaks[b]) peaks[b] = pk;
       }
       if (pk > peak) peak = pk;
-      samples += n;
     } finally { s.close(); }
   }
-  const rms = new Float32Array(nb);
-  for (let i = 0; i < nb; i++) rms[i] = counts[i] ? Math.sqrt(sums[i] / counts[i]) : 0;
-
-  // silence runs
-  const silent = [];
-  let run = null;
-  for (let i = 0; i < nb; i++) {
-    if (counts[i] && rms[i] < 0.003) { if (!run) run = { start: i * BUCKET, end: i * BUCKET }; else run.end = i * BUCKET; }
-    else if (run) { if (run.end - run.start >= 1) silent.push(run); run = null; }
-  }
-  if (run && run.end - run.start >= 1) silent.push(run);
-
-  // per-minute levels
-  const perMin = [];
-  for (let m = 0; m * 60 < duration; m++) {
-    const a = Math.floor(m * 60 / BUCKET), b = Math.min(nb, Math.floor((m + 1) * 60 / BUCKET));
-    let acc = 0, c = 0, pk = 0;
-    for (let i = a; i < b; i++) { acc += sums[i]; c += counts[i]; if (peaks[i] > pk) pk = peaks[i]; }
-    perMin.push({ minute: m, rmsDb: c ? 20 * Math.log10(Math.sqrt(acc / c) + 1e-9) : -Infinity, peak: pk });
-  }
-  return {
-    sampleRate: sr, channels: ch, peak: +peak.toFixed(3),
-    clipSamples: clip, silent, perMin,
-    meanRmsDb: 20 * Math.log10(Math.sqrt(sums.reduce((a, b) => a + b, 0) / Math.max(1, counts.reduce((a, b) => a + b, 0))) + 1e-9),
-  };
+  return { sums, counts, peaks, offset, sampleRate: sr, channels: ch, peak, above1, flatRuns, longestFlat };
 }
 
 /* ---------------------------------------------------------------- rules */
@@ -617,7 +740,8 @@ function buildRules(res) {
     `<b>${f.width}×${f.height}</b> · <b>${f.fps.toFixed(2)}</b> فريم/ثانية · ${f.codec || f.mime}`);
 
   push('M2', 'المدة وحجم الملف', 'pass',
-    `<b>${fmtTime(f.duration)}</b> · ${fmtBytes(f.size)} · ${f.frames} فريم`);
+    `<b>${fmtTime(f.duration)}</b> · ${fmtBytes(f.size)} · ${f.frames} فريم` +
+    (f.parts > 1 ? ` · <b>${f.parts}</b> أجزاء على خط زمني واحد` : ''));
 
   if (f.audio) {
     const ok = f.audio.sampleRate >= 44100;
@@ -628,10 +752,20 @@ function buildRules(res) {
   }
 
   if (res.audio) {
-    const clipBad = res.audio.clipSamples > 0;
-    push('M4', 'كليبينج في الصوت', clipBad ? 'fail' : 'pass',
-      clipBad ? `فيه <b>${res.audio.clipSamples}</b> عيّنة واصلة الحد الأقصى — الصوت بيقص` :
-        `أعلى مستوى <b>${(res.audio.peak * 100).toFixed(0)}%</b> · متوسط ${res.audio.meanRmsDb.toFixed(1)} dBFS`);
+    const A = res.audio;
+    // Hard clipping is a flat top: three or more samples in a row pinned at the ceiling.
+    // One sample over full scale is what a lossy encoder overshoots to, and it is not
+    // the same defect, so it is reported separately instead of failing the film.
+    let m4 = 'pass';
+    let m4det = `أعلى مستوى <b>${A.peakDb.toFixed(1)} dBFS</b> · متوسط ${A.meanRmsDb.toFixed(1)} dBFS`;
+    if (A.flatRuns > 0) {
+      m4 = 'fail';
+      m4det = `الصوت بيقص: <b>${A.flatRuns}</b> مكان فيه ٣ عيّنات متتالية أو أكتر عند الحد الأقصى (أطولها ${A.longestFlat} عيّنة)`;
+    } else if (A.above1 > 0) {
+      m4 = 'review';
+      m4det = `أعلى قمة <b>+${A.peakDb.toFixed(2)} dB</b> · ${A.above1} عيّنة فوق الحد الأقصى بس مفيش قمة مسطحة — ده ترميز، مش قص في الأصل`;
+    }
+    push('M4', 'كليبينج في الصوت', m4, m4det);
 
     const sil = res.audio.silent;
     push('M5', 'فترات صمت', sil.length ? 'fail' : 'pass',
@@ -641,7 +775,7 @@ function buildRules(res) {
   push('M6', 'فريمات متجمدة', res.frozen.length ? 'fail' : 'pass',
     res.frozen.length
       ? `<span dir="ltr">${res.frozen.map((x) => `<b>${fmtTime(x.start)}</b>–${fmtTime(x.end)}`).join(' · ')}</span>`
-      : `مفيش تجميد جوه مشهد متحرك${res.staticHolds.length ? ` · ${res.staticHolds.length} مشهد ثابت (طبيعي في الحلقات)` : ''}`);
+      : `مفيش تجميد جوه مشهد متحرك${res.staticHolds.length ? ` · ${res.staticHolds.length} مشهد ثابت/زوم بطيء (طبيعي في الحلقات)` : ''}`);
 
   push('M7', 'صور مكررة (ومفيش تكرار)', res.repeats.length ? 'fail' : 'pass',
     res.repeats.length
@@ -653,7 +787,8 @@ function buildRules(res) {
     bars ? `شريط فوق <b>${bars.top}px</b> وتحت <b>${bars.bottom}px</b> (${Math.round(bars.coverage * 100)}% من الفريمات)` : 'مفيش حواف سودا ثابتة');
 
   push('M9', 'فريمات سودا', res.black.length ? 'fail' : 'pass',
-    res.black.length ? `<span dir="ltr">${res.black.map((x) => `<b>${fmtTime(x.start)}</b>–${fmtTime(x.end)}`).join(' · ')}</span>` : 'مفيش قطع أسود');
+    res.black.length ? `<span dir="ltr">${res.black.map((x) => `<b>${fmtTime(x.start)}</b>–${fmtTime(x.end)}`).join(' · ')}</span>`
+      : 'مفيش قطع أسود (الكروت الغامقة مش بتتحسب سودا)');
 
   push('M10', 'تغيّر إضاءة أو لون بين المقاطع', res.steps.length ? 'fail' : 'pass',
     res.steps.length
@@ -703,6 +838,7 @@ function render(res) {
     ['الفيديو', (f.codec || '—').split('.')[0] || '—'],
     ['الصوت', f.audio ? `${f.audio.sampleRate} Hz · ${f.audio.channels}ch` : 'مفيش'],
     ['البتريت', f.vBitrate ? `${(f.vBitrate / 1e6).toFixed(2)} Mbps` : '—'],
+    ...(f.parts > 1 ? [['الأجزاء', `${f.parts}`]] : []),
     ['وقت الفحص', `${f.totalSeconds} ث`],
   ].map(([k, val]) => `<div class="fact"><div class="k">${k}</div><div class="v">${val}</div></div>`).join('');
 
@@ -788,18 +924,22 @@ function buildJson() {
       note: r.detail.replace(/<[^>]+>/g, ''),
     })),
     attempt: 1,
-    source: { file: state.file ? state.file.name : '', size: f.size },
+    source: { file: (state.files || []).map((x) => x.name).join(' + '), size: f.size, parts: f.parts || 1 },
     mechanical: {
       facts: f,
-      frozen: res.frozen,
+      frozen: res.frozen.map((x) => ({ start: x.start, end: x.end })),
+      staticHolds: res.staticHolds.map((x) => ({ start: x.start, end: x.end })),
       black: res.black,
       bars: res.bars,
       steps: res.steps,
       repeats: res.repeats.map((r) => ({ count: r.count, windows: r.windows })),
+      stillCount: res.stills,
+      dupdbg: res.dupdbg,
       tail: res.tail,
       audio: res.audio ? {
         sampleRate: res.audio.sampleRate, channels: res.audio.channels,
-        peak: res.audio.peak, clipSamples: res.audio.clipSamples,
+        peak: res.audio.peak, peakDb: res.audio.peakDb, flatRuns: res.audio.flatRuns,
+        above1: res.audio.above1, longestFlat: res.audio.longestFlat,
         silent: res.audio.silent, perMin: res.audio.perMin,
       } : null,
     },
@@ -836,6 +976,7 @@ async function saveFileToDisk(blobOrFile, name) {
 async function convertPreset(kind) {
   const file = state.file;
   if (!file) return;
+  if (state.files && state.files.length > 1) { $('dlhint').textContent = 'التحميل بيشتغل على الجزء الأول بس — افتح الملف الكامل لو عايز نسخة.'; }
   const hint = $('dlhint');
   const bar = $('dlbar'), fill = $('dlbarfill');
   const from = parseFloat($('from').value) || 0;
@@ -910,13 +1051,15 @@ function setProgress(p) {
   $('bar').style.width = pctv + '%';
   const phase = { video: 'فحص الفريمات', audio: 'فحص الصوت', post: 'تجميع النتيجة' }[p.phase] || 'جاري الفحص';
   $('phase').textContent = phase;
+  const partLabel = p.parts > 1 ? ` · جزء ${p.part}/${p.parts}` : '';
+  $('phase').textContent = phase + partLabel;
   $('ptext').textContent = p.phase === 'video'
     ? `فريم ${p.done} من ~${p.total} · الثانية ${fmtTime(p.t || 0)}`
     : phase + '...';
 }
 
 async function start() {
-  if (!state.file || state.running) return;
+  if (!(state.files && state.files.length) || state.running) return;
   clearFail();
   state.running = true; state.cancelled = false;
   $('start').disabled = true;
@@ -929,7 +1072,7 @@ async function start() {
   try { if (navigator.wakeLock) lock = await navigator.wakeLock.request('screen'); } catch (e) { /* not fatal */ }
 
   try {
-    const res = await analyze(state.file, state.logo, setProgress);
+    const res = await analyze(state.files, state.logo, setProgress);
     await attachThumbs(res);
     render(res);
   } catch (e) {
@@ -951,40 +1094,49 @@ async function start() {
 }
 
 async function attachThumbs(res) {
-  if (!res.repeats.length || !state.videoTrack) return;
-  const sink = new VideoSampleSink(state.videoTrack);
-  const times = res.repeats.map((r) => r.windows[0].start + (r.windows[0].end - r.windows[0].start) / 2);
+  if (!res.repeats.length || !state.parts || !state.parts.length) return;
   const canvas = new OffscreenCanvas(120, 68);
   const ctx = canvas.getContext('2d');
-  let i = 0;
-  for await (const s of sink.samplesAtTimestamps(times)) {
-    if (s) {
-      try {
-        s.draw(ctx, 0, 0, 120, 68);
-        const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.6 });
-        res.repeats[i].thumb = URL.createObjectURL(blob);
-      } catch (e) { /* thumbnails are cosmetic */ } finally { s.close(); }
+  for (let i = 0; i < res.repeats.length; i++) {
+    const w = res.repeats[i].windows[0];
+    const t = w.start + (w.end - w.start) / 2;
+    const part = state.parts.find((p) => t >= p.offset && t < p.offset + p.duration) || state.parts[0];
+    const sink = new VideoSampleSink(part.track);
+    for await (const s of sink.samplesAtTimestamps([Math.max(0, t - part.offset)])) {
+      if (s) {
+        try {
+          s.draw(ctx, 0, 0, 120, 68);
+          const blob = await canvas.convertToBlob({ type: 'image/jpeg', quality: 0.6 });
+          res.repeats[i].thumb = URL.createObjectURL(blob);
+        } catch (e) { /* thumbnails are cosmetic */ } finally { s.close(); }
+      }
     }
-    i++;
   }
 }
 
-function pickFile(file) {
-  if (!file) return;
-  state.file = file;
+function pickFile(files) {
+  const list = Array.from(files || []).filter(Boolean);
+  if (!list.length) return;
+  // parts are stitched in name order, so part02 lands after part01
+  list.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
+  state.files = list;
+  state.file = list[0];
+  const total = list.reduce((a, f) => a + f.size, 0);
   const p = $('picked');
   p.style.display = 'block';
-  p.innerHTML = `📄 <b>${file.name}</b><br>${fmtBytes(file.size)} · ${file.type || 'فيديو'}`;
+  p.innerHTML = list.length === 1
+    ? `📄 <b>${list[0].name}</b><br>${fmtBytes(list[0].size)} · ${list[0].type || 'فيديو'}`
+    : `📄 <b>${list.length} أجزاء</b> · ${fmtBytes(total)}<br>${list.map((f, i) => `${i + 1}. ${f.name} (${fmtBytes(f.size)})`).join('<br>')}`;
   $('start').disabled = false;
   $('results').classList.add('hidden');
   clearFail();
 }
 
 $('drop').addEventListener('click', () => $('file').click());
-$('file').addEventListener('change', (e) => pickFile(e.target.files[0]));
+$('file').addEventListener('change', (e) => pickFile(e.target.files));
 ['dragover', 'dragenter'].forEach((ev) => $('drop').addEventListener(ev, (e) => { e.preventDefault(); $('drop').classList.add('over'); }));
 ['dragleave', 'drop'].forEach((ev) => $('drop').addEventListener(ev, () => $('drop').classList.remove('over')));
-$('drop').addEventListener('drop', (e) => { e.preventDefault(); pickFile(e.dataTransfer.files[0]); });
+$('drop').addEventListener('drop', (e) => { e.preventDefault(); pickFile(e.dataTransfer.files); });
 $('logo').addEventListener('change', async (e) => {
   const f = e.target.files[0];
   state.logo = f ? await createImageBitmap(f) : null;
