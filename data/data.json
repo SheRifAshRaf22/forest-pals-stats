@@ -1,5 +1,5 @@
 {
- "updated_at": "2026-12-23T18:48:26+00:00",
+ "updated_at": "2026-12-23T19:45:25+00:00",
  "channels": [
   {
    "id": "UCLWPbD1bMX5kMcuDIt47m8A",
@@ -648,14 +648,24 @@
    "handle": "@UntoldSecretsEgypt",
    "avatar": "https://yt3.ggpht.com/yqEe0Ao0hnHe4UiEauQIDVgSSSUdGVe2Yb74EHIUdlq0WjaoPdPsznQCK9zrEBM2YJGk0apN6g=s240-c-k-c0x00ffffff-no-rj",
    "subs": 40,
-   "views": 12575,
-   "video_count": 46,
+   "views": 12625,
+   "video_count": 47,
    "videos": [
+    {
+     "id": "bIPiS3yv_ZU",
+     "title": "382 لوح طيني.. أول أرشيف دبلوماسي في العالم",
+     "published": "2026-12-23",
+     "views": 22,
+     "likes": 0,
+     "comments": 0,
+     "url": "https://www.youtube.com/watch?v=bIPiS3yv_ZU",
+     "thumbnail": "https://i.ytimg.com/vi/bIPiS3yv_ZU/mqdefault.jpg"
+    },
     {
      "id": "_Ds2_SOhm6M",
      "title": "لوحة نارمر.. عليها نقوش من أقدم اللي وصلنا بالهيروغليفي",
      "published": "2026-12-23",
-     "views": 32,
+     "views": 34,
      "likes": 1,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=_Ds2_SOhm6M",
@@ -665,8 +675,8 @@
      "id": "zInSHYrtfc0",
      "title": "أقدم ذكر لبني إسرائيل.. محفور على ضهر لوحة فرعون تاني",
      "published": "2026-12-21",
-     "views": 300,
-     "likes": 7,
+     "views": 301,
+     "likes": 8,
      "comments": 0,
      "url": "https://www.youtube.com/watch?v=zInSHYrtfc0",
      "thumbnail": "https://i.ytimg.com/vi/zInSHYrtfc0/mqdefault.jpg"
